@@ -20,7 +20,7 @@ const alpha=(a,f)=>{c.save();c.globalAlpha*=clamp(a);f();c.restore()};
 // ---------- voix / hoquets
 let ENV={},TL={};
 const V=id=>(TL.voices.find(v=>v[0]==id)||[0,1e9])[1];
-const mouth=t=>{let m=0;for(const[i,a]of TL.voices){const e=ENV[i],k=Math.floor((t-a)*30);if(k>=0&&k<e.length)m=Math.max(m,e[k])}return m};
+const mouth=(t,who)=>{let m=0;for(const[i,a]of TL.voices){if((i=='renne')!=(who=='renne'))continue;const e=ENV[i],k=Math.floor((t-a)*30);if(k>=0&&k<e.length)m=Math.max(m,e[k])}return m};
 // colonne de cendres : bouffée qui monte, s'élargit et se dissipe
 function ash(t,t0,x,y,o={}){const d=t-t0;if(d<0)return;const n=o.n||46;for(let i=0;i<n;i++){const b=rnd(i+3)*(o.len||.7),q=(d-b)/(o.life||2.1);if(q<=0||q>=1)continue;const s=(rnd(i+40)*2-1),r=(26+q*95*(.6+rnd(i+9)))*(o.s||1),X=x+s*(o.w||60)*(.4+q*3)+sin(d*2.2+i)*22*q+q*q*(o.wind||70),Y=y-(1-Math.pow(1-q,2.2))*(o.h||470)*(.45+rnd(i+20)*.75),a=(1-q)*(o.a||.8),g=i%3;el(X,Y,r,undefined,`rgba(${[74,96,120][g]},${[68,88,112][g]},${[80,102,126][g]},${a})`,0);el(X-r*.25,Y-r*.3,r*.55,undefined,`rgba(200,195,208,${a*.22})`,0)}}
 const hicT=n=>TL.sfx.filter(s=>s[0]==n).map(s=>s[1]);
@@ -44,7 +44,7 @@ function team(t,p={}){const n=3,pos=[];for(let i=0;i<n;i++){const a=p.amp??1;pos
   const pts=[[140,-100],...pos.map(q=>[q[0]-10,q[1]-130])];
   for(const[w,col]of[[10,O],[6,'#c98b4a']]){c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];c.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+38,...b)}c.lineWidth=w;c.strokeStyle=col;c.stroke()}
   sleigh(t,p);
-  for(let i=0;i<n;i++){const q=pos[i],o=(p.deer&&p.deer[i])||{};if(!o.hide)G(()=>{if(o.flip){c.translate(0,-260);c.scale(1,-1)}deer(t,{s:i,gal:1,red:i==2,eye:['spiral','drunk','drunk'][i],cloth:['#2f8f5b','#4f6fd8','#2f8f5b'][i],scarf:['#ffc93c','#e02a3a','#4fd1ff'][i],...o})},q[0],q[1],q[2])}}
+  for(let i=0;i<n;i++){const q=pos[i],o=(p.deer&&p.deer[i])||{};if(!o.hide)G(()=>{if(o.flip&&i!=1){c.translate(0,-260);c.scale(1,-1)}deer(t,{s:i,gal:1,red:i==2,sober:i==1,eye:['spiral','drunk','drunk'][i],cloth:['#2f8f5b','#4f6fd8','#2f8f5b'][i],scarf:['#ffc93c','#e02a3a','#4fd1ff'][i],...o})},q[0],q[1],q[2])}}
 
 // ---------- serpent : trait effilé le long d'une liste de points (tête = fin)
 function snakeBody(pts,w0,w1){const n=pts.length;const W_=i=>lerp(w0,w1,Math.pow(i/(n-1),.45));

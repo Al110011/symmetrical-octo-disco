@@ -13,8 +13,8 @@ asr=so.OfflineRecognizer.from_whisper(encoder=W+"-encoder.int8.onnx",decoder=W+"
 def text(y):
     s=asr.create_stream(); s.accept_waveform(SR,np.r_[np.zeros(SR//2),y,np.zeros(SR//2)].astype("f")); asr.decode_stream(s); return s.result.text
 norm=lambda t:re.sub(r"[^a-zàâçéèêëîïôùûü]","",t.lower())
-def say(t,speed,lang="fr"):
-    c=so.GenerationConfig(); c.sid=SID; c.speed=speed; c.num_steps=12; c.extra={"lang":lang}
+def say(t,speed,lang="fr",sid=SID):
+    c=so.GenerationConfig(); c.sid=sid; c.speed=speed; c.num_steps=12; c.extra={"lang":lang}
     for _ in range(8):
         y=np.array(tts.generate(t,c).samples,dtype=float); m=np.abs(y).max() if len(y) else 0
         if m>.03: i=np.where(np.abs(y)>.06*m)[0]; return y[max(0,i[0]-900):i[-1]+2500]
@@ -50,7 +50,7 @@ def slur(y,rng,k,end):                     # k : degré d'ivresse ; la langue tr
 L={"bien":[("Aaaah !","ah",.35,1.,.9,.10),("Cha fait du bien !","ça fait du bien",.8,1.05,1.,0)],
  "j1":[("Joyeux...","joyeux",0,1.0,1,.16),("Jonoyeux...","jonoyeux",.9,1.0,1.1,0)],
  "j2":[("Noyeux...","noyeux",.7,1.0,1.1,.05),("Joël !","joël",.3,.95,.95,0)],
- "j3":[("Oh, et puis zut !","oh et puis zut",0,1.15,1,.12),("Joyeuses Pâques !","joyeuses pâques",.6,.95,1.1,0)]}
+ "j3":[("Oh, et puis zut !","oh et puis zut",0,1.15,1,0)]}
 rng=np.random.default_rng(11); M=f"{OUT}/meta.json"; meta=json.load(open(M)) if ONLY else {}
 def save(k,y,lvl=.16): y=master(y,lvl); sf.write(f"{OUT}/{k}.wav",y,SR); meta[k]=round(len(y)/SR,2); return y
 for k,parts in L.items():
@@ -78,3 +78,13 @@ for k,t,sp,c in(("x_hic","Hic !",1.25,[105,150,250]),("x_grunt","Mmmmh !",.7,[95
     if ONLY and k not in ONLY: continue
     y=min((say(t,sp) for _ in range(3)),key=len); y=save(k,drunk(y,rng,1.6,1.1,.92,.08,.1,c),.14); print(k,meta[k],text(y))
 json.dump(meta,open(f"{OUT}/meta.json","w"))
+
+# le renne sobre : diction posée ; on garde la prise que l'ASR comprend sous plusieurs habillages
+if not ONLY or "renne" in ONLY:
+    c=[]; pad=lambda y,a,b:np.concatenate([np.zeros(int(a*SR)),y,np.zeros(int(b*SR))])
+    for sid in(5,7,8):
+        for sp in(.68,.76,.84):
+            y=say("Joyeux Noël.",sp,sid=sid); r=[text(pad(y,a,b)+.02*np.random.RandomState(1).randn(int(a*SR)+len(y)+int(b*SR))*g) for a,b,g in((0,0,0),(.2,.5,0),(.3,.6,.35))]
+            c.append((sum(difflib.SequenceMatcher(None,norm(s),"joyeuxnoël").ratio() for s in r)/3,-abs(len(y)/SR-1.1),sid,sp,r,y))
+    for z in sorted(c,key=lambda z:z[:2])[-4:]: print("renne",round(z[0],2),z[2:5],round(len(z[5])/SR,2),"s")
+    b=max(c,key=lambda z:z[:2]); sf.write(f"{OUT}/renne.wav",master(b[5],.15),SR)

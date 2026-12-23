@@ -58,22 +58,25 @@ def score(F,D):
     SOFT=((box(78),cel(62)),40,38,0,0,.98); play(TANNEN,18,0,4,SOFT)
     T=F(106.0); roll("celesta",T,[79,83,86,91,95,98,103],.07,66); [n("choir",T,3.2,m,66) for m in(55,62,67,71,74)]; n("bells",T+.1,2.5,67,62)   # la guirlande s'allume
     play(TANNEN,22,0,4,((box(80),cel(70)),42,42,40,.2,.9))
-    play(WISH,26,0,3,((cel(82),box(64)),0,0,72,.3,.6))              # escalade sur la pointe des pieds
+    play(WISH,26,0,4,((cel(82),box(64)),0,0,72,.3,.6))              # escalade sur la pointe des pieds
     for k in range(18):                                             # suspendu au-dessus du vide : trémolo qui monte...
-        g=F(32.72)+k*.08; [n("strings",g,.11,q+k//6,30+k*2.4) for q in(62,65,68,71)]
-    n("cello",F(32.72),1.45,38,54)
-    roll("celesta",F(34.15),[74,78,81,86],.09,60,1.)                # ...il se rattrape
-    for i,o,v in(("celesta",12,84),("box",12,80),("strings",0,56)): [n(i,at(31),2.2,q+o,v) for q in(67,71,74)]   # ta-daaa
-    n("cello",at(31),1.2,43,56)
-    roll("harp",F(36.75),range(86,50,-3),.045,58,.8)
+        g=F(32.6)+k*.105; [n("strings",g,.11,q+k//6,30+k*2.4) for q in(62,65,68,71)]
+    n("cello",F(32.6),1.9,38,54)
+    roll("celesta",F(34.45),[74,78,81,86],.09,60,1.)                # ...il se rattrape
+    for i,o,v in(("celesta",12,84),("box",12,80),("strings",0,56)): [n(i,at(32),2.2,q+o,v) for q in(67,71,74)]   # ta-daaa
+    n("cello",at(32),1.2,43,56)
+    roll("harp",F(36.28),range(91,50,-3),.03,58,.8)
     [n("strings",at(35),BAR+.2,q,40) for q in voicing("G",55)]; roll("harp",at(35),[55,59,62,67,71,74],Q/2,46)
     play(SILENT,36,0,4,((box(84),cel(48)),36,38,0,0,.98),2)         # salon : Douce nuit, même pulsation
     for b,(lo,hi,c) in enumerate(((50,53,79),(50,54,82),(51,55,84),(51,57,87))):   # le doute monte
         g=at(44+b*.75); [n("strings",g,BAR*.8,m,42+b*9) for m in(lo,hi,lo+12)]; n("cello",g,BAR*.8,lo-12,48+b*8)
         for e in range(4): n("celesta",g+e*Q*.56,.6,c-(e%2),52+b*5)
     ALL=((box(90),cel(88),("glock",0,56),("flute",0,50)),46,56,62,.65,.95)
-    play(WISH,47,0,4,((cel(92),box(80),("glock",0,58)),0,44,88,.75,.6)); play(WISH,51,4,16,ALL)   # poursuite, envol, adieux
-    for b in range(4,14): [n("choir",at(47+b),BAR,m,46) for m in voicing(WISH[1][b].split(":")[0],60)]
+    play(WISH,47,0,4,((cel(92),box(80),("glock",0,58)),0,44,88,.75,.6)); play(WISH,51,4,13,ALL)   # poursuite, envol, adieux
+    for b in range(4,13): [n("choir",at(47+b),BAR,m,46) for m in voicing(WISH[1][b].split(":")[0],60)]
+    for q in(62,66,69,72): n("strings",at(60),2.1*BAR,q,32)         # tout se tait : le renne sobre va parler
+    [n(i,F(73.6)+k*.09,1.2,m,v) for i,v in(("celesta",74),("glock",50)) for k,m in enumerate((79,83,86))]
+    roll("harp",F(74.1),range(91,50,-3),.05,64,.9)
     # accord final, en ralentissant
     t=at(63)
     for m,l,c in((G5,1,"Em"),(E5,1,None),(D5,.5,None),(D5,.5,None),(E5,1,"Am"),(A5,1.1,None),(Fs5,1.3,"D7")):

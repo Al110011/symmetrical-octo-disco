@@ -12,11 +12,11 @@ function s1(t){sky(t,{moon:[1560,230,130]});for(let i=0;i<5;i++)cloud(((i*560-t*
   hill(t*300,960,'#aab0e6',1);hill(t*560,1040,'#eef0ff',0);
   const lp=seg(t,8.35,9.3)*-TAU,h=hicJ(t),e=mouth(t),pt=seg(t,6.9,7.3)*(1-seg(t,8.2,8.5));
   G(()=>{c.translate(-500,0);team(t,{amp:1.15,santa:rider(t,{mouth:Math.max(e,h*.7),hic:h,lean:sin(t*2)*.16,mug:1,rh:[135+sin(t*2)*10,-215-pt*60+sin(t*3)*16],lh:[-120,-190-e*50],eye:t<6?'happy':'drunk'}),
-      deer:[{hic:hicJ(t,'hic2')},{flip:t>6.9,tongue:true,eye:t>6.9?'x':'drunk'},{hic:hicJ(t,'hic2')*.5}]})},
+      deer:[{flip:t>6.9,eye:t>6.9?'x':'drunk'},{},{}]})},
     960+sin(t*1.1)*40-(1-E.o(clamp((t-3.3)/1)))*1700+E.i(clamp((t-9.35)/.85))*2300,740+sin(t*1.9)*60+sin(-lp)*-160,sin(t*1.5)*.1+lp,.95*(1-Math.abs(sin(lp/2))*.3),.95*(1-Math.abs(sin(lp/2))*.3));
   snow(t,110,6);
   bubble(t,'ho','Ho ! Ho ! Hooo !',850,150,590,330);
-  hicFx(t,690,420);hicFx(t,1540,420,'hic2')}
+  hicFx(t,690,420)}
 
 const X2=t=>kf(t,[[14.5,-450],[18.3,900,'l'],[19.4,1880,'l'],[20.6,2900,'l'],[21.7,3230,'o']]);
 const Y2=t=>t<18.3?kf(t,[[14.5,60],[16.6,330],[18.3,600,'i']])+sin(t*4)*50*(1-seg(t,17.4,18.3)):t<19.4?lerp(600,720,(t-18.3)/1.1)-sin((t-18.3)/1.1*PI)*260:t<20.6?lerp(720,620,(t-19.4)/1.2)-sin((t-19.4)/1.2*PI)*330:620;
@@ -43,11 +43,11 @@ function s2(t){const x=X2(t),y=Y2(t),cam=x-560+140*sin(t*.5),cy=clamp((y-600)*.3
 const RY=820;
 function roofset(t,cx){sky(t,{moon:[330,230,110]});cloud(900,240,1.1,.6);cloud(1650,380,.9,.6);hill(1500,900,'#9aa0dc',1);}
 // il titube, rate l'escalade, tangue sur le rebord et bascule dedans
-const BM=38.75; // impact dans les cendres
-function s3(t){const sk=t>BM?Math.exp(-(t-BM)*5):0;c.save();c.translate(sin(t*75)*20*sk,cos(t*66)*24*sk);const z=1+.55*seg(t,32.3,33.2)*(1-seg(t,36.75,37.35)),q=(z-1)/.55;c.translate(W/2,H/2);c.scale(z,z);c.translate(-lerp(W/2,1330,q),-lerp(H/2,470,q));s3in(t);c.restore()}
+const BM=37.1; // impact dans les cendres
+function s3(t){const sk=t>BM?Math.exp(-(t-BM)*5):0;c.save();c.translate(sin(t*75)*20*sk,cos(t*66)*24*sk);const q=seg(t,32.3,33)*(1-seg(t,36.4,36.85)),u=seg(t,37.95,38.1)*(1-seg(t,39.2,39.45)),z=1+.55*q+4*u;c.translate(W/2,H/2);c.scale(z,z);c.translate(-lerp(lerp(W/2,1370,q),440,u),-lerp(lerp(H/2,470,q),722,u));s3in(t);c.restore()}
 function s3in(t){roofset(t);
   const h=hicJ(t),CX=1400,TOP=594,B=150*.85,up=RY-B,e=0;
-  G(()=>team(t,{amp:.12,pos:i=>[330+i*245,0,sin(t*1.6+i*2)*.04],deer:[0,1,2].map(i=>({gal:0,eye:t>BM-.1&&t<BM+1.4?'wide':['spiral','closed','drunk'][i]}))}),110,RY+4,0,.46);
+  G(()=>team(t,{amp:.12,pos:i=>[330+i*245,0,sin(t*1.6+i*2)*.04],deer:[0,1,2].map(i=>({gal:0,look:t<38.5?.95:0,blink:t>38.85&&t<39.05,eye:t>BM-.1&&t<BM+1.4?'wide':['spiral','closed','drunk'][i]}))}),110,RY+4,0,.46);
   let x=kf(t,[[26,560],[26.8,930],[27.1,885],[27.65,1200]]),y=up,rot=0,p={eye:'drunk',mouth:h*.7,hic:h,lean:sin(t*3.1)*.3,lh:[-135,-170+sin(t*4.2)*70],rh:[135,-170-sin(t*4.2)*70]};
   if(t<27.7)Object.assign(p,walk(t*9,58));
   else if(t<29.3){ // il s'agrippe, pédale dans le vide, glisse
@@ -58,17 +58,16 @@ function s3in(t){roofset(t);
   else if(t<31.4){const k=(t-30.95)/.45;x=lerp(1200,CX-10,k);y=lerp(up,515,k)-sin(k*PI)*190;rot=1.4*k;p.lean=0;p.eye='wide';p.mouth=.8;p.lh=[-90,-310];p.rh=[90,-310]}
   else if(t<32.3){ // à plat ventre en travers, il se hisse
     const k=seg(t,31.85,32.3);x=CX-10+10*k+sin(t*9)*8*(1-k);y=lerp(515,TOP+4-B,k);rot=(1.4+sin(t*9)*.09)*(1-k);p.lean=0;p.eye='closed';p.mouth=.35;p.lf=[-34+sin(t*20)*40*(1-k),-cos(t*20)*14*(1-k)];p.rf=[38-sin(t*20)*40*(1-k),0];p.lh=[-120,-250];p.rh=[120,-250]}
-  else if(t<36.7){ // 1) il glisse 2) suspendu au-dessus du vide, il se rattrape 3) il savoure... hic
-    const wob=seg(t,32.3,32.5)*(1-seg(t,32.7,32.8)),out=seg(t,32.7,33.1),creep=seg(t,33.1,34.1,'l'),back=seg(t,34.1,34.6,'back'),cal=seg(t,34.6,34.85),hold=out*(1-back);
-    rot=-(.86+.24*creep+.035*sin(t*31))*hold+sin(t*11)*.12*wob+seg(t,36.45,36.7)*.3;const fx=CX-78*hold;x=fx+B*sin(rot);y=TOP+4-B*cos(rot)-h*24;p.lean=-.12*hold;
-    p.eye=t>36.4?'wide':cal>.5?'happy':'wide';p.mouth=t>36.4?.9:cal>.5?.18:hold>.3?.75:.3;
-    const wm=t*(creep>0&&creep<1?17:9);p.lh=[lerp(-150+cos(wm)*40*hold,-165,cal),lerp(-200+sin(wm)*120,-255,cal)];p.rh=[lerp(150+sin(wm)*40*hold,165,cal),lerp(-200+cos(wm)*120,-255,cal)];
-    if(hold>0)p.rf=[38+70*hold,-55*hold,-.5*hold]}
-  else{ // bascule, tête la première, jambes en l'air
-    const k=clamp((t-36.7)/.55),up1=t>37.25;x=CX+B*sin(.3)*(1-k)+sin(k*PI)*70+(up1?sin(t*13)*7:0);rot=lerp(.3,PI,E.io(k))+(up1?sin(t*7)*.06:0);const q=E.i(clamp((t-38)/.35));y=lerp(TOP+4-B,612,k)-sin(k*PI)*130+(up1?-9*Math.abs(sin(t*10)):0)+q*560;p.lean=0;p.eye='wide';p.mouth=.9;p.lh=[-70,-330];p.rh=[70,-330];const kk=up1?1:0;p.lf=[-40+sin(t*17)*42*kk,-8+52*kk,sin(t*17)*.4*kk];p.rf=[44+cos(t*15)*42*kk,-8+52*kk,cos(t*15)*.4*kk]}
-  const S=()=>G(()=>santa(t,p),x-B*sin(rot),y+B*cos(rot),rot,.85),inside=t>37.07;
-  if(inside&&t<38.5){c.save();c.beginPath();c.rect(-300,-900,2600,900+TOP);c.rect(CX-105,TOP,210,400);c.clip();S();c.restore()}
-  chimney(CX,RY+10,230,210+(t>38.05&&t<BM?Math.abs(sin(t*30))*6:t>BM&&t<BM+.7?sin(t*60)*9*(BM+.7-t):0),{snow:t<31.35});house(-500,RY,3000,'#d9a5b5',14,t);goldIce(t,60,1180,RY+204,()=>.75,1);
+  else{ // debout sur la glace : ça part en avant, ça part en arrière, ça tient... et il tombe tout droit
+    const act=seg(t,32.55,32.7)*(1-seg(t,34.6,34.85)),sl=kf(t,[[32.3,0],[32.55,0],[33.05,92,'o'],[33.7,76],[34.2,-86],[34.6,22],[34.85,0]]),fw=seg(t,32.55,32.85)*(1-seg(t,33.65,33.95)),bw=seg(t,33.85,34.05)*(1-seg(t,34.35,34.65)),cal=seg(t,34.65,34.9),ph=t*27,d=Math.max(0,t-36.3);
+    rot=-.2*fw+.17*bw;x=CX+sl+B*sin(rot);y=TOP+4-B*cos(rot)+2500*d*d;p.lean=-.16*fw+.14*bw;
+    p.eye=t>36.22?'wide':cal>.5?'happy':'wide';p.mouth=t>36.22?.95:cal>.5?.2:.75;
+    p.lf=[-34+sin(ph)*58*act+46*fw-40*bw,-Math.max(0,cos(ph))*30*act];p.rf=[38-sin(ph)*58*act+62*fw-46*bw,-Math.max(0,-cos(ph))*30*act];
+    const up2=seg(t,36.28,36.42);p.lh=[lerp(lerp(-150+cos(t*16)*36,-165,cal),-92,up2),lerp(lerp(-205+sin(t*16)*110,-255,cal),-335,up2)];p.rh=[lerp(lerp(150-cos(t*16+1)*36,165,cal),92,up2),lerp(lerp(-205+cos(t*16)*110,-255,cal),-335,up2)]}
+  const S=()=>G(()=>santa(t,p),x-B*sin(rot),y+B*cos(rot),rot,.85),inside=t>36.3;
+  if(inside&&t<36.85){c.save();c.beginPath();c.rect(-300,-900,2600,900+TOP);c.rect(CX-105,TOP,210,400);c.clip();S();c.restore()}
+  chimney(CX,RY+10,230,210+(t>36.6&&t<BM?Math.abs(sin(t*30))*6:t>BM&&t<BM+.7?sin(t*60)*9*(BM+.7-t):0),{snow:t<31.35});house(-500,RY,3000,'#d9a5b5',14,t);goldIce(t,60,1180,RY+204,()=>.75,1);
+  if(t>31.4){rr(CX-134,TOP-24,268,15,7,'#c9f1ff',5,'#5f9cc4');for(let i=0;i<7;i++){const X=CX-118+i*39,L=16+rnd(i+5)*24;poly([[X-8,TOP-10],[X+8,TOP-10],[X,TOP-10+L]],'#c9f1ff',4,'#5f9cc4')}line([[CX-112,TOP-18],[CX-20,TOP-18]],4,'#fff')}
   ash(t,BM+.02,CX,TOP+10,{h:620,wind:-60});if(t>BM&&t<BM+2)debris(t,BM+.02,CX,TOP-20,10,['#5b3a34','#3a3038','#b5533c'],{v:240,s:.8,dry:1});
   if(!inside)S();
   debris(t,31.35,CX,TOP-30,12,['#fff','#dfe4ff'],{v:300});puff(t,29.3,1150,RY-6,'#fff',1.15);debris(t,29.31,1150,RY-10,10,['#fff','#7b3550','#dfe4ff'],{v:260,s:.7,dry:1});
@@ -142,18 +141,20 @@ function s5(t){roofset(t);const CX=1420,off=t>64.2?E.i(clamp((t-64.2)/1.2)):0,fl
   if(t>=62.5&&t<63.6){const k=(t-62.5)/1.1;G(()=>G(()=>santa(t,{...p,...walk(t*20,60,40)}),0,170),lerp(CX,315,k),lerp(420,640,k)-sin(k*PI)*300,-k*TAU*1.0,.7)}
   puff(t,63.6,320,740,'#fff',1.3);boom(t,62.35,'FFFIOUUU !',1000,250,1,'#ff8a3c',.55);boom(t,63.6,'BOUM !',620,400,.9);snow(t,100,2)}
 
-function s6(t){sky(t,{moon:[1130,400,330]});for(let i=0;i<5;i++)cloud(((i*600-t*150)%3000+3000)%3000-400,180+rnd(i+2)*560,1+rnd(i)*.7,.55);hill(t*240,980,'#aab0e6',1);
-  const e=mouth(t),h=hicJ(t),fall=E.i(clamp((t-74)/.9)),wv=sin(t*6)*26,sad=t>70.9&&t<72;
-  G(()=>team(t,{amp:.8,santa:rider(t,{soot:1,hat:false,mouth:Math.max(e,h*.8,t>74?.9:0),hic:h*1.3,lean:sin(t*2)*.2,head:sad?.12:0,eye:t>74?'wide':t>69&&t<70.3?'happy':'drunk',rh:[150,-280+wv],lh:t>72.2?[-140,-300-wv]:[-125,-170],mug:0},22,-66,.95),
-    deer:[{eye:t>74?'wide':'spiral'},{eye:t>70.4?'closed':'drunk',flip:t>72.6},{hic:hicJ(t,'hic2'),eye:t>74?'wide':'drunk'}]}),430-(1-E.o(clamp((t-65.9)/1.1)))*1700+fall*260,860+sin(t*1.8)*34+fall*1100,sin(t*1.4)*.07+fall*.7,1.02);
-  snow(t,110,4);const X=520,Y=440+sin(t*1.8)*34;
-  bubble(t,'j1','Joyeux... Jonoyeux...',620,170,X,Y);bubble(t,'j2','NOYEUX JOËL !',620,170,X,Y,{fs:84});bubble(t,'j3','Oh, et puis zut !\nJOYEUSES PÂQUES !',640,175,X,Y,{end:74,fs:70});hicFx(t,680,430,'hic',.6);hicFx(t,1500,300,'hic2',.6);
+function s6(t){const cu=seg(t,71.65,71.85)*(1-seg(t,73.9,74.1)),z=1+1.75*cu;c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-lerp(W/2,1190,cu),-lerp(H/2,585,cu));
+  sky(t,{moon:[1130,400,330]});for(let i=0;i<5;i++)cloud(((i*600-t*150)%3000+3000)%3000-400,180+rnd(i+2)*560,1+rnd(i)*.7,.55);hill(t*240,980,'#aab0e6',1);
+  const e=mouth(t),fall=E.i(clamp((t-74.1)/.85)),wv=sin(t*6)*26,sad=t>71.3&&t<74,all=t>74.05;
+  G(()=>team(t,{amp:lerp(.8,.15,cu),santa:rider(t,{soot:1,hat:false,mouth:Math.max(e,all?.9:0),lean:sin(t*2)*.2,head:sad?.12:0,eye:all?'wide':t>69&&t<70.3?'happy':'drunk',rh:sad?[130,-150]:[150,-280+wv],lh:[-125,-170],mug:0},22,-66,.95),
+    deer:[{eye:all?'wide':'spiral'},{look:t<72.05?-1:t<73.95?0:.9,blink:t>72.0&&t<72.2,head:t<72.2&&t>71.7?.07:0,mouth:mouth(t,'renne')*1.6},{eye:all?'wide':'drunk'}]}),430-(1-E.o(clamp((t-65.9)/1.1)))*1700+fall*260,860+sin(t*1.8)*34*(1-cu)+fall*1100,sin(t*1.4)*.07*(1-cu)+fall*.7,1.02);
+  snow(t,110,4);c.restore();const X=520,Y=440+sin(t*1.8)*34;
+  bubble(t,'j1','Joyeux... Jonoyeux...',620,170,X,Y);bubble(t,'j2','NOYEUX JOËL !',620,170,X,Y,{fs:84});bubble(t,'j3','Oh, et puis zut !',640,175,X,Y,{end:71.68,fs:70});bubble(t,'renne','Joyeux Noël.',1480,190,1090,560,{end:73.9,fs:84});
   if(t>74.9){c.fillStyle='#fff';c.globalAlpha=seg(t,74.9,75);c.fillRect(-300,-300,W+600,H+600);c.globalAlpha=1}}
 
 function s7(t){const sh=Math.exp(-(t-75)*4);c.save();c.translate(sin(t*70)*26*sh,cos(t*63)*26*sh);sky(t,{moon:[1640,190,100]});cloud(200,230,1,.6);hill(700,800,'#9aa0dc',1);
   // planté dans la neige
   const L=(x,s)=>G(()=>santa(t,{soot:1,hat:false,lf:[-60+sin(t*9)*26,46,.2],rf:[60+cos(t*8)*26,46,-.2],lh:[-120,-100],rh:[120,-100]}),x,560,PI+sin(t*5)*.05,s,s);L(960,.95);
-  for(const[x,s,r]of[[420,0,.5],[1420,2,-.4]])G(()=>deer(t,{s,red:s==2,gal:.5,sp:5,eye:'spiral',scarf:s?'#4fd1ff':'#ffc93c'}),x,985,r*.35,.72);
+  G(()=>deer(t,{s:1,sober:1,cloth:'#4f6fd8',look:t>76.2?0:-1,blink:t>76.9&&t<77.1}),560,893,0,.8);
+  for(const[x,s,r]of[[250,0,.5],[1420,2,-.4]])G(()=>deer(t,{s,red:s==2,gal:.5,sp:5,eye:'spiral',scarf:s?'#4fd1ff':'#ffc93c'}),x,985,r*.35,.72);
   P(()=>{c.moveTo(-300,H+300);c.lineTo(-300,900);c.bezierCurveTo(300,850,560,900,760,850);c.bezierCurveTo(900,800,1040,800,1160,850);c.bezierCurveTo(1400,900,1700,850,W+300,890);c.lineTo(W+300,H+300);c.closePath()},'#f3f5ff',7);
   const u=seg(t,76.2,76.8,'back');el(1712,1000,84,24,'#8f97cf',6);c.save();c.beginPath();c.rect(1400,-300,700,1300);c.ellipse(1712,1000,84,24,0,0,PI);c.clip();snakeBody([...Array(14)].map((_,i)=>[1710+sin(i*.5+t*2)*12*i/13,1030-i*13*u]),46,44);if(u>.05)G(()=>snakeHead(t,0,0,0,{hat:1,wink:t>77.7&&t<78.1}),1704,1000-150*u,0,-1,1);c.restore();
   c.restore();
@@ -172,14 +173,14 @@ function goldIce(t,x0,x1,y,grow,on){const n=Math.floor((x1-x0)/42);
     P(()=>{c.moveTo(x-23,y-6);c.quadraticCurveTo(x-9,y+L*.45,x,y+L);c.quadraticCurveTo(x+9,y+L*.45,x+23,y-6);c.closePath()},lg(0,y,0,y+L,'#ffdf5a','#ffb81f'),5,'#9a5a08');line([[x-7,y+6],[x-2,y+L*.55]],5,'rgba(255,255,255,.75)');
     if(on){el(x,y+L,9*on,undefined,twinkle(t,i)>.7?'#fff7b8':'#ffc62e',4,0,'#9a5a08');if(i%3==0)spark(x+4,y+L*.4,30*twinkle(t*.8,i+4),on)}}}
 function s8(T){const t=T,u=T-100,RY=470,EY=RY+204,X=560;
-  const z=lerp(1.45,1,seg(u,1.7,2.7)),zx=lerp(620,960,seg(u,1.7,2.7)),zy=lerp(380,540,seg(u,1.7,2.7)),fr=seg(u,5.3,6,'l'),on=seg(u,6.05,6.5),h=hicJ(t);
+  const cu=seg(u,7.0,7.16),z=lerp(lerp(1.45,1,seg(u,1.7,2.7)),3.7,cu),zx=lerp(lerp(620,960,seg(u,1.7,2.7)),285,cu),zy=lerp(lerp(380,540,seg(u,1.7,2.7)),335,cu),fr=seg(u,5.3,6,'l'),on=seg(u,6.05,6.5),h=hicJ(t);
   sky(t,{moon:[1560,190,100]});cloud(1050,200,1,.55);cloud(250,150,.8,.5);hill(1500,960,'#9aa0dc',1);
   c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-zx,-zy);
   chimney(1790,RY+10,190,170);house(-500,RY,2700,'#d9a5b5',14,t);
   for(let i=0;i<16;i++){const x=-400+i*150,y=EY+216;rr(x,y,84,104,6,rnd(i+40)>.5?'#ffd15c':'#4a4378');line([[x+42,y+2],[x+42,y+102]],6,O);line([[x,y+52],[x+84,y+52]],6,O);rr(x-10,y+98,104,16,8,'#fff',5)}
   c.fillStyle=`rgba(22,14,60,${.22*seg(u,1.7,2.7)+.3*on})`;c.beginPath();c.moveTo(-390,RY-20);c.lineTo(2110,RY-20);c.lineTo(2220,EY);c.lineTo(2160,1700);c.lineTo(-470,1700);c.lineTo(-520,EY);c.closePath();c.fill();
   // rennes témoins
-  G(()=>deer(t,{s:1,eye:'closed',scarf:'#3fbf78'}),-40,RY+4,0,.6);G(()=>deer(t,{s:0,eye:u>2.4?'wide':'spiral',scarf:'#ffc93c'}),130,RY+4,0,.6);G(()=>deer(t,{s:2,red:1,eye:u>2.4&&u<6?'wide':'drunk',scarf:'#4fd1ff'}),300,RY+4,0,.6);
+  G(()=>deer(t,{s:0,eye:u>2.4&&u<6?'wide':'spiral',scarf:'#ffc93c'}),-40,RY+4,0,.6);G(()=>deer(t,{s:1,sober:1,cloth:'#4f6fd8',look:u<7.5?.95:0,blink:u>8.05&&u<8.25}),130,RY+4,0,.6);G(()=>deer(t,{s:2,red:1,eye:u>2.4&&u<6?'wide':'drunk',scarf:'#4fd1ff'}),300,RY+4,0,.6);
   // point d'impact qui balaie la gouttière au gré du tangage
   const ex=kf(u,[[2.3,880],[3.3,1480],[4.3,1010],[5.2,1610]]),reach=x=>{let k=0;for(let q=2.75;q<=Math.min(u,5.3);q+=.05){const e=kf(q,[[2.3,880],[3.3,1480],[4.3,1010],[5.2,1610]]);if(Math.abs(e-x)<60)k=Math.max(k,clamp((u-q)/.9))}return E.o(k)};
   const lean=u<5.3?-(ex-1240)/2600+sin(t*3)*.03:sin(t*2.2)*.05*(u>6.1?1:0);
@@ -193,7 +194,7 @@ function s8(T){const t=T,u=T-100,RY=470,EY=RY+204,X=560;
       if(fr<1)spark(...ps[m],80,1)}
     if(on)for(let i=2;i<=n;i+=3){el(...ps[i],12*on,undefined,twinkle(t,i)>.7?'#fff7b8':'#ffb81f',4,0,'#9a5a08');if(i%2)spark(...ps[i],44*twinkle(t*.8,i),on)}
     if(end>=1&&u<5.3)for(let i=0;i<9;i++){const k=(t*2.4+i/9)%1,s=rnd(i)*2-1;el(ex+s*80*k,EY-90*k*(1-k)*3,8*(1-k)+2,undefined,'#ffd23c',3,0,'#9a5a08');el(ex+s*46,EY-10-k*110,12+k*22,undefined,`rgba(255,255,255,${.32*(1-k)})`,0)}}
-  const e=mouth(t),off=seg(u,8.35,8.75),dance=u<2?sin(u*17)*9:0;
+  const e=mouth(t),off=0,dance=u<2?sin(u*17)*9:0;
   G(()=>santaBack(t,{lean:lean+(u<2?sin(u*17)*.06:0),head:sin(t*2.2)*.08-(u>2.9&&u<5?.12:0),turn:u<1.75||u>6.15,eye:u<1.75?'wide':u<6.7?'wide':'happy',mouth:e,hic:h}),X+dance+(u>5.4&&u<6?sin(u*90)*4:0)-off*70,RY+4-sin(off*PI)*50,0,.86);
   c.restore();snow(t,100,1.5);
   bubble(t,'bien','Aaaah...\nÇa fait du bien !',980,130,650,190,{end:105.2});
