@@ -22,70 +22,56 @@ SILENT=([(D5,1.5),(E5,.5),(D5,1),(B4,3),(D5,1.5),(E5,.5),(D5,1),(B4,3),(A5,2),(A
 DECK=([(D6,1.5),(C6,.5),(B5,1),(A5,1),(G5,1),(A5,1),(B5,1),(G5,1),(A5,.5),(B5,.5),(C6,.5),(A5,.5),(B5,1.5),(A5,.5),(G5,1),(Fs5,1),(G5,2)]*2+
   [(A5,1.5),(B5,.5),(C6,1),(A5,1),(B5,1.5),(C6,.5),(D6,1),(A5,1),(B5,.5),(85,.5),(D6,1),(E6,.5),(Fs6,.5),(G6,1),(Fs6,1),(E6,1),(D6,2)],"G Em D7:G D7:G G Em D7:G D7:G D7 G G:A7 D".split())
 JINGLE=([(B5,1),(B5,1),(B5,2),(B5,1),(B5,1),(B5,2),(B5,1),(D6,1),(G5,1.5),(A5,.5),(B5,4),(C6,1),(C6,1),(C6,1.5),(C6,.5),(C6,1),(B5,1),(B5,1),(B5,.5),(B5,.5),(B5,1),(A5,1),(A5,1),(B5,1),(A5,2),(D6,2)],"G G Em G C G A7 D7".split())
-def tune(song,t0,t1,bpm,meter=3,pick=0,lead=(("celesta",0,74),),arp="harp",pad=52,low="cello",st=.98,bar0=0,gap=.0,jing=.5,pizz=0):
-    mel,ch=song; q=60/bpm; at=lambda x:t0+x*q
-    x=0
-    for k,(m,l) in enumerate(mel*3):
-        if at(x)>=t1-.04: break
-        if m:
-            top=1+.10*np.sin(np.pi*((x-pick)%(meter*4))/(meter*4))      # respiration des phrases
-            for i,o,v in lead: n(i,at(x),min(l*q*st+(.25 if i in("celesta","glock","box") else 0),t1-at(x)+.4),m+12*o,v*top*(1.06 if (x-pick)%meter==0 else .92))
+Q=60/160; BAR=3*Q; T0=.15; at=lambda b:T0+b*BAR      # grille unique : 160 à la noire, mesures à trois temps
+def play(song,g0,b0,b1,orch,k=1,s0=None):
+    """Joue les mesures b0..b1 d'un chant à partir de la mesure g0 de la grille ; k=2 : deux fois plus lent, même pulsation."""
+    lead,arp,pad,pizz,jing,st=orch; mel,ch=song; x=-1.
+    for m,l in mel:
+        if m and b0*3-1<=x<b1*3-1+(b1*3>=len(ch)*3):
+            t=at(g0)+(x-b0*3)*k*Q; top=1+.10*np.sin(np.pi*((x+1)%12)/12)
+            for i,o,v in lead: n(i,t,l*k*Q*st+(.3 if i in("celesta","glock","box") else 0),m+12*o,v*top*(1.06 if x%3==0 else .92))
         x+=l
-    b=0
-    while at(pick+b*meter)<t1-.05:
-        cs=ch[b%len(ch)].split(":")
-        for h,c in enumerate(cs):
-            s=pick+b*meter+(h*meter/len(cs) if meter==4 else h*2); L=(meter/len(cs) if meter==4 else (meter if len(cs)==1 else (2 if h==0 else 1)))
-            if at(s)>=t1-.05: break
-            d=min(L*q,t1-at(s))
-            if pad:
-                for m in voicing(c,55): n("strings",at(s),d+.12,m,pad)
-                n(low,at(s),d+.08,bass(c),pad*1.05)
-            if arp:                                                      # arpège perlé en croches
-                v=voicing(c,55); seq=[bass(c,43)]+[v[1],v[2],v[0]+12,v[2],v[1]]; k=0
-                while k<L*2-.01 and at(s+k/2)<t1-.03: n(arp,at(s+k/2),q*1.6,seq[int(k)%6],(54 if k==0 else 42)); k+=1
-            if pizz:
-                n("pizz",at(s),q*.6,bass(c),pizz)
-                for k in range(1,int(L)):
-                    if at(s+k)<t1-.03: [n("pizz",at(s+k),q*.4,m,pizz*.62) for m in voicing(c,57)[:2]]
-        if jing:
-            for k in range(meter):
-                if at(pick+b*meter+k)<t1-.03: JINGLES.append((at(pick+b*meter+k),jing*(1 if k==0 else .5)))
-        b+=1
-    return at
+    for b in range(b0,b1):
+        cs=ch[b].split(":")
+        for z in range(k):
+            t=at(g0+(b-b0)*k+z); parts=[(cs[0],0,3)] if len(cs)==1 or k==2 else [(cs[0],0,2),(cs[1],2,1)]
+            for c,h,L in parts:
+                s=t+h*Q
+                if pad: [n("strings",s,L*Q+.15,q,pad) for q in voicing(c,55)]; n("cello",s,L*Q+.1,bass(c),pad*1.05)
+                if arp:
+                    v=voicing(c,55); seq=[bass(c,43),v[1],v[2],v[0]+12,v[2],v[1]]
+                    for e in range(L*2): n("harp",s+e*Q/2,Q*1.6,seq[e],arp*(1.25 if e==0 else 1))
+                if pizz:
+                    n("pizz",s,Q*.6,bass(c),pizz)
+                    for e in range(1,L): [n("pizz",s+e*Q,Q*.4,q,pizz*.62) for q in voicing(c,57)[:2]]
+            if jing: [JINGLES.append((t+e*Q,jing*(1 if e==0 else .5))) for e in range(3)]
 def roll(i,t,ms,step,v,d=1.6): [n(i,t+k*step,d,m,v+k*.8) for k,m in enumerate(ms)]
 def score(F,D):
-    q=60/160
-    # ouverture : arpèges de boîte à musique, puis « We Wish You »
-    for b,ms in enumerate([(G5,B5,D6),(E5,G5,B5)]): [n("box",.15+(b*3+k)*q,1.5,m,78) for k,m in enumerate(ms)]; [n("strings",.15+b*3*q,3.2*q,m,34+b*8) for m in voicing(("G","Em")[b],55)]
-    # la même valse accompagne le vol et la descente, jusqu'au premier choc
-    tune(WISH,.15+5*q,F(18.27),160,3,1,(("box",1,84),("celesta",0,78),("glock",0,50)),"harp",48,jing=.5)
-    # après le crash : la boîte à musique repart, un peu sonnée
-    for k,(m,g) in enumerate([(D5,0),(G5,.5),(G5,1.15),(A5,1.42),(G5,1.7),(Fs5,2.1)]): n("box",F(20.95)+g*.95,1.4,m-(1 if k==5 else 0),66-k*3)
-    # pause : Mon beau sapin, tendre et solennel
-    tune(TANNEN,F(100.9),F(105.25),118,3,1,(("box",1,78),("celesta",0,66)),"harp",42,jing=0)
-    T=F(106.0); roll("harp",T,[55,59,62,67,71,74,79,83,86,91,95],.045,62); roll("celesta",T+.35,[91,95,98,103],.11,74)
-    for m in(55,62,67,71,74): n("choir",T+.2,2.7,m,74); n("strings",T+.1,2.8,m,62)
-    n("bells",T+.25,2.5,67,70); [n("box",T+.75+k*.375,1.4,m,66) for k,m in enumerate((G5,B5,D6,G6))]
-    # escalade : Deck the Halls sur la pointe des pieds
-    tune(DECK,F(26.15),F(34.9),132,4,0,(("celesta",0,80),("box",0,60)),None,0,st=.5,jing=.25,pizz=74)
-    for k,m in enumerate((62,63,64,65,66,67)): n("strings",F(34.95)+k*.4,.5,m,40+k*7); n("strings",F(34.95)+k*.4,.5,m+6,36+k*7); n("celesta",F(34.95)+k*.4,.6,m+24,54+k*4)
-    roll("harp",F(37.35),range(91,54,-3),.04,62,.8)
-    for k,m in enumerate((D5,Fs5,A5,D5+1)): n("pizz",F(38.1)+k*.27,.4,m-12,74)
-    # salon : Douce nuit
-    tune(SILENT,F(46.3),F(53.2),108,3,0,(("box",1,84),("celesta",0,46)),"harp",40,jing=0)
-    # doute, façon conte : cordes basses et célesta inquiet
-    for k,(a,b) in enumerate([(50,53),(50,54),(51,55),(51,56)]): [n("strings",F(53.25)+k*1.05,1.2,m,44+k*9) for m in(a,b,a+12)]; n("cello",F(53.25)+k*1.05,1.2,a-12,50+k*8)
-    for k,m in enumerate((79,78,79,78,82,81,82,81)): n("celesta",F(53.4)+k*.5,.7,m,52+k*3)
-    # poursuite : Jingle Bells léger et vif
-    tune(JINGLE,F(57.6),F(61.4),270,4,0,(("celesta",0,92),("box",0,70),("glock",0,54)),None,40,st=.6,jing=.7,pizz=88)
-    roll("harp",F(62.28),range(55,98,4),.035,72,1.)
-    # envol : la valse revient, tout l'orchestre
-    tune(WISH,F(64.1),F(73.95),160,3,1,(("box",1,90),("celesta",0,88),("glock",0,56),("flute",0,50)),"harp",60,jing=.6)
-    for k in range(9): [n("choir",F(64.1)+q+k*3*q,3*q,m,50) for m in voicing(WISH[1][k%16].replace("A7","A7").split(":")[0],60)] if F(64.1)+q+k*3*q<F(73.9) else None
-    roll("harp",F(74.05),range(91,50,-3),.055,64,.9)
-    # carton final, en ralentissant
-    t=F(75.45)
+    box,cel=lambda v:("box",1,v),lambda v:("celesta",0,v)
+    VOL=((box(84),cel(78),("glock",0,50)),42,48,0,.5,.98)          # chant, harpe, cordes, pizzicati, grelots, legato
+    for b,ms in enumerate([(G5,B5,D6),(E5,G5,B5)]):
+        for k,m in enumerate(ms): n("box",at(b)+k*Q,1.5,m,78)
+        for m in voicing(("G","Em")[b],55): n("strings",at(b),BAR+.1,m,34+b*8)
+    play(WISH,2,0,10,VOL)                                           # vol et descente
+    play(WISH,12,10,14,((box(80),cel(60)),40,34,0,.3,.98))          # les chocs passent par-dessus, la valse ne lâche pas
+    play(WISH,16,14,16,((box(74),),36,26,0,0,.98))                  # il est sonné : boîte à musique seule
+    SOFT=((box(78),cel(62)),40,38,0,0,.98); play(TANNEN,18,0,4,SOFT)
+    T=F(106.0); roll("celesta",T,[79,83,86,91,95,98,103],.07,66); [n("choir",T,3.2,m,66) for m in(55,62,67,71,74)]; n("bells",T+.1,2.5,67,62)   # la guirlande s'allume
+    play(TANNEN,22,0,4,((box(80),cel(70)),42,42,40,.2,.9))
+    play(WISH,26,0,8,((cel(82),box(64)),0,0,72,.3,.6))              # escalade sur la pointe des pieds
+    for b,(c,v) in enumerate((("D7",44),("D7",56))):                # suspendu dans le conduit
+        for e in range(6): n("pizz",at(34+b)+e*Q/2,.3,voicing(c,50)[e%3]+(12 if e%2 else 0),62+e*3)
+        for m in voicing(c,57): n("strings",at(34+b),BAR,m,v)
+    [n("strings",at(36),BAR+.2,m,40) for m in voicing("G",55)]; roll("harp",at(36),[55,59,62,67,71,74],Q/2,46)
+    play(SILENT,37,0,4,((box(84),cel(48)),36,38,0,0,.98),2)         # salon : Douce nuit, même pulsation
+    for b,(lo,hi,c) in enumerate(((50,53,79),(50,54,82),(51,55,84),(51,57,87))):   # le doute monte
+        g=at(45+b*.75); [n("strings",g,BAR*.8,m,42+b*9) for m in(lo,hi,lo+12)]; n("cello",g,BAR*.8,lo-12,48+b*8)
+        for e in range(4): n("celesta",g+e*Q*.56,.6,c-(e%2),52+b*5)
+    ALL=((box(90),cel(88),("glock",0,56),("flute",0,50)),46,56,62,.65,.95)
+    play(WISH,48,0,4,((cel(92),box(80),("glock",0,58)),0,44,88,.75,.6)); play(WISH,52,4,16,ALL)   # poursuite, envol, adieux
+    for b in range(4,14): [n("choir",at(48+b),BAR,m,46) for m in voicing(WISH[1][b].split(":")[0],60)]
+    # accord final, en ralentissant
+    t=at(64)
     for m,l,c in((G5,1,"Em"),(E5,1,None),(D5,.5,None),(D5,.5,None),(E5,1,"Am"),(A5,1.1,None),(Fs5,1.3,"D7")):
         for i,v in(("celesta",88),("glock",54),("strings",58)): n(i,t,l*.42+.3,m,v)
         if c: [n("strings",t,1.2,x,54) for x in voicing(c,55)]; n("cello",t,1.2,bass(c),60); roll("harp",t,voicing(c,55),.05,56)

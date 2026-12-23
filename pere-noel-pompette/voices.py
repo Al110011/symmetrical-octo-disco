@@ -35,27 +35,37 @@ def master(y,lvl=.16):
     lo=lambda f:sosfilt(butter(2,f/(SR/2),output="sos"),y)
     y=y+.55*lo(200); y=y-sosfilt(butter(2,55/(SR/2),output="sos"),y)
     y=y/np.sqrt(np.mean(y[np.abs(y)>.02*np.abs(y).max()]**2))*lvl; return np.tanh(y*1.5)/1.35
-L={ # texte, vitesse, amplitude d'intonation, hauteur
- "doucement":("Oh là ! Doucement ! Doucement !",1.2,1.45,1.0),
- "bien":("Aaaah ! Ça fait du bien !",.88,1.4,.95),
- "guir":("Oh ! La belle guirlande !",1.05,1.5,1.0),
- "minou":("Oh ! Mais qu'il est mignon, le petit minou !",1.12,1.45,1.0),
- "pasminou":("Mais... c'est pas un minou, ça !",1.12,1.4,.95),
- "aaah":("Aaaah ! Au secours ! Au secours !",1.12,1.5,1.2),
- "j1":("Joyeux... Jonoyeux...",1.1,1.45,.95),
- "j2":("Noyeux... Joël !",.8,1.5,1.0),
- "j3":("Oh, et puis zut ! Joyeuses Pâques !",1.12,1.45,1.0)}
-rng=np.random.default_rng(7); M=f"{OUT}/meta.json"; meta=json.load(open(M)) if ONLY else {}
+def slur(y,rng,k,end):                     # k : degré d'ivresse ; la langue traîne, la note chaloupe, la finale s'étire
+    f,sp,ap=world(y); n=len(f); v=f>0; med=np.median(f[v]); x=np.linspace(0,1,n)
+    w=1+.45*k+.35*k*np.sin(2*np.pi*(1.3*x+rng.uniform(0,1)))+1.3*k*np.exp(-((x-.86)/.09)**2)
+    m=int(w.sum()); ix=np.interp(np.arange(m),np.cumsum(w)-w[0],np.arange(n)); i0=ix.astype(int)
+    q=max(1,int(9*k)); ker=np.hanning(q+2)[1:-1]; ker/=ker.sum(); ls=np.log(sp+1e-16)
+    ls=np.apply_along_axis(lambda c:np.convolve(np.pad(c,(q//2,q-1-q//2),"edge"),ker,"valid"),0,ls)      # consonnes molles
+    f,sp,ap=f[i0],np.exp(ls)[i0],ap[i0]; v=f>0; tt=np.arange(m)*.005; g=np.linspace(0,1,m); f2=np.zeros(m)
+    glide=np.interp(g,[0,.25,.6,.85,1],[1.18,.95,1.08,1.12*end,.8*end])
+    f2[v]=np.clip(med*.92*(f[v]/med)**1.35*(glide*(1+.09*k*np.sin(2*np.pi*1.1*tt+rng.uniform(0,6))+.025*k*np.sin(2*np.pi*5.2*tt)))[v],60,300)
+    ap=np.clip(ap+.10*k*(1-ap),0,1)                                                                      # souffle
+    return pw.synthesize(f2.copy(order="C"),warp_sp(sp,.90).copy(order="C"),ap.copy(order="C"),SR)
+# morceaux : (texte prononcé, texte attendu, ivresse 0..1, vitesse, note finale, silence après)
+L={"bien":[("Aaaah !","ah",.35,1.,.9,.10),("Cha fait du bien !","ça fait du bien",.8,1.05,1.,0)],
+ "minou":[("Oh ! Mais qu'il est mignon,","oh mais qu'il est mignon",0,1.1,1,.05),("le petit minou !","le petit minou",.85,1.0,1.15,0)],
+ "pasminou":[("Mais...","mais",.8,1.0,1.1,.22),("C'est pas un minou, ça !","c'est pas un minou ça",0,1.15,1,0)],
+ "j1":[("Joyeux...","joyeux",0,1.0,1,.16),("Jonoyeux...","jonoyeux",.9,1.0,1.1,0)],
+ "j2":[("Noyeux...","noyeux",.7,1.0,1.1,.05),("Joël !","joël",.3,.95,.95,0)],
+ "j3":[("Oh, et puis zut !","oh et puis zut",0,1.15,1,.12),("Joyeuses Pâques !","joyeuses pâques",.6,.95,1.1,0)]}
+rng=np.random.default_rng(11); M=f"{OUT}/meta.json"; meta=json.load(open(M)) if ONLY else {}
 def save(k,y,lvl=.16): y=master(y,lvl); sf.write(f"{OUT}/{k}.wav",y,SR); meta[k]=round(len(y)/SR,2); return y
-for k,(t,sp,w,p) in L.items():
+for k,parts in L.items():
     if ONLY and k not in ONLY: continue
-    best=None
-    for _ in range(5):
-        y=drunk(say(t,sp),rng,w,p); s=text(y); r=difflib.SequenceMatcher(None,norm(s),norm(t)).ratio()
-        f,_t=pw.dio(y,SR); f=f[f>0]; dyn=np.log2(np.percentile(f,92)/np.percentile(f,8))   # vivacité en octaves
-        q=r+.12*min(dyn,1.6)
-        if best is None or q>best[0]: best=(q,y,r,dyn,s,np.median(f))
-    save(k,best[1]); print(f"{k:10}{meta[k]}s  compris {best[2]:.2f}  F0 {best[5]:.0f} Hz  amplitude {best[3]:.1f} oct | {best[4]}",flush=True)
+    out=[]
+    for tx,ref,dr,sp,end,gap in parts:
+        best=None
+        for _ in range(4):
+            y=say(tx,sp); y=drunk(y,rng,1.45,.92,.90,.03,.08) if dr==0 else slur(y,rng,dr,end); s=text(y)
+            r=difflib.SequenceMatcher(None,norm(s),norm(ref)).ratio()
+            if best is None or r>best[0]: best=(r,y,s)
+        y=best[1]; y=y/np.sqrt(np.mean(y[np.abs(y)>.05*np.abs(y).max()]**2)); out+=[y,np.zeros(int(gap*SR))]; print(f"   {tx:30} ivresse {dr}  {len(y)/SR:.2f}s compris {best[0]:.2f} | {best[2]}",flush=True)
+    y=save(k,np.concatenate(out)); print(f"{k:9}{meta[k]}s | {text(y)}",flush=True)
 # « Ho ! Ho ! Hooo ! » : trois éclats de rire du ventre, contour imposé
 if not ONLY or "ho" in ONLY:
   ho=min((say("Ho !",1.0) for _ in range(5)),key=len)
