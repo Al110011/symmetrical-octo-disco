@@ -49,19 +49,23 @@ def play(song,g0,b0,b1,orch,k=1,s0=None):
             if jing: [JINGLES.append((t+e*Q,jing*(1 if e==0 else .5))) for e in range(3)]
 def roll(i,t,ms,step,v,d=1.6): [n(i,t+k*step,d,m,v+k*.8) for k,m in enumerate(ms)]
 def danger(F):
-    """Le serpent : même pulsation que la valse, mais en sol mineur. Monte (42-44), poursuit (45-50) jusqu'à ce qu'il retombe dans le traîneau."""
-    lvl=[34,48,58,70,74,78,76,72,66]                                 # intensité de l'ostinato, mesures 42 à 50
-    ch=["Gm","Gm","Gm","Gm","Eb","Cm","Gm","Cm","D7"]
-    for b,(v,c) in enumerate(zip(lvl,ch)):
-        g=at(42+b); lo=voicing(c,53); f=lo[0] if c=="D7" else 55
-        if v:
-            for e,m in enumerate((f,f,lo[1],f,lo[2],lo[1])):
-                n("spic",g+e*Q/2,Q*.34,m,v*(1.18 if e in(0,4) else .86)); n("contra",g+e*Q/2,Q*.36,bass(c,31),v*.8) if e in(0,3,4) else None
-        n("timp",g,.5,bass(c,38),(40,46,56,70,78,74,74,70,66)[b]); n("timp",g+(Q*.5 if b<3 else Q*2),.4,bass(c,38),(30,36,46,56,60,62,62,58,56)[b])
+    """Le serpent : même pulsation que la valse, en sol mineur. Monte (42-44), poursuit (45-46), se tait pendant la cachette (47-52), reprend (53-55)."""
+    for b,v,c,tv in((42,34,"Gm",40),(43,48,"Gm",46),(44,58,"Gm",56),(45,70,"Gm",70),(46,74,"Eb",78),(53,78,"Cm",76),(54,74,"Gm",72),(55,66,"D7",66)):
+        g=at(b); lo=voicing(c,53); f=lo[0] if c=="D7" else 55
+        for e,m in enumerate((f,f,lo[1],f,lo[2],lo[1])):
+            n("spic",g+e*Q/2,Q*.34,m,v*(1.18 if e in(0,4) else .86)); n("contra",g+e*Q/2,Q*.36,bass(c,31),v*.8) if e in(0,3,4) else None
+        n("timp",g,.5,bass(c,38),tv); n("timp",g+(Q*.5 if b<45 else Q*2),.4,bass(c,38),tv*.78)
     for k,(m,v) in enumerate(((62,52),(63,58),(66,64))): [n("trem",at(42+k),BAR+.05,q,v) for q in(m,m+(6 if k else 5))]     # il comprend
-    for b,(m,v) in enumerate(((67,56),(70,60),(72,62),(74,60),(75,58),(74,52))): n("horn",at(45+b),BAR*.95,m-12,v); n("trem",at(45+b),BAR+.05,m,v-6)   # la poursuite
-    for t in(F(58.6),F(60.6)): [n(i,t,.35,m,v) for i,m,v in(("horn",49,78),("horn",55,78),("spic",67,86),("spic",73,86),("timp",43,88))]    # CLAC !
-    roll("harp",at(50)+Q*1.5,(50,54,57,60,62,66,69,72,74),Q/6,44,1.2)                                       # la dominante nous ramène en majeur
+    for b,m,v in((45,67,56),(46,70,60),(53,74,62),(54,75,58),(55,74,52)): n("horn",at(b),BAR*.95,m-12,v); n("trem",at(b),BAR+.05,m,v-6)   # la poursuite
+    CLAC=lambda t:[n(i,t,.35,m,v) for i,m,v in(("horn",49,78),("horn",55,78),("spic",67,86),("spic",73,86),("timp",43,88))]
+    CLAC(F(58.6)); CLAC(F(127.3))
+    [n(i,at(47),.3,m,v) for i,m,v in(("spic",55,76),("contra",31,70),("timp",43,70))]                      # il a plongé dans le sapin : plus rien
+    for k,m in enumerate((55,58,57,54,55)): n("pizz",at(47)+Q*(2+k),.25,m,62-k*3)                           # le serpent cherche, sur la pointe des pieds
+    for i,o,v in(("celesta",12,78),("box",12,76),("strings",0,46)): [n(i,at(49),.75,q+o,v) for q in(67,71,74)]   # ta-daaa, comme sur la cheminée
+    [n("trem",F(125.35),F(126.8)-F(125.35),q,26) for q in(62,63)]                                           # il est à découvert... ils se regardent
+    n("glock",F(126.63),1.2,96,92)                                                                          # l'étoile : ting
+    for k in range(8): n("timp",F(126.85)+k*Q/4,.12,43,48+k*4)
+    roll("harp",at(55)+Q*1.5,(50,54,57,60,62,66,69,72,74),Q/6,44,1.2)                                       # la dominante nous ramène en majeur
 def score(F,D):
     box,cel=lambda v:("box",1,v),lambda v:("celesta",0,v)
     VOL=((box(84),cel(78),("glock",0,50)),42,48,0,.5,.98)          # chant, harpe, cordes, pizzicati, grelots, legato
@@ -85,14 +89,14 @@ def score(F,D):
     play(SILENT,34,0,4,((box(84),cel(48)),36,38,0,0,.98),2)         # salon : Douce nuit, même pulsation
     danger(F)
     ALL=((box(90),cel(88),("glock",0,56),("flute",0,50)),46,56,62,.65,.95)
-    play(WISH,51,0,7,ALL)                                           # il est retombé dans son traîneau : Noël repart, orchestre entier
-    for b in range(1,7): [n("choir",at(51+b),BAR,m,46) for m in voicing(WISH[1][b].split(":")[0],60)]
-    for q in(62,66,69,72): n("strings",at(58),2.1*BAR,q,32)         # tout se tait : le renne sobre va parler
+    play(WISH,56,0,7,ALL)                                           # il est retombé dans son traîneau : Noël repart, orchestre entier
+    for b in range(1,7): [n("choir",at(56+b),BAR,m,46) for m in voicing(WISH[1][b].split(":")[0],60)]
+    for q in(62,66,69,72): n("strings",at(63),2.1*BAR,q,32)         # tout se tait : le renne sobre va parler
     [n(i,F(73.6)+k*.09,1.2,m,v) for i,v in(("celesta",74),("glock",50)) for k,m in enumerate((79,83,86))]
     roll("harp",F(74.1),range(91,50,-3),.05,64,.9)
     # accord final, en ralentissant
-    t=at(61)
-    for m,l,c in((G5,1,"Em"),(E5,1,None),(D5,.5,None),(D5,.5,None),(E5,1,"Am"),(A5,1.1,None),(Fs5,1.3,"D7")):
+    t=at(66)
+    for m,l,c in((D5,.5,"G"),(D5,.5,None),(E5,1,"Am"),(A5,1.1,None),(Fs5,1.3,"D7")):
         for i,v in(("celesta",88),("glock",54),("strings",58)): n(i,t,l*.42+.3,m,v)
         if c: [n("strings",t,1.2,x,54) for x in voicing(c,55)]; n("cello",t,1.2,bass(c),60); roll("harp",t,voicing(c,55),.05,56)
         t+=l*.42
