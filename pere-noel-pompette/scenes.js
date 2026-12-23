@@ -43,32 +43,37 @@ function s2(t){const x=X2(t),y=Y2(t),cam=x-560+140*sin(t*.5),cy=clamp((y-600)*.3
 const RY=820;
 function roofset(t,cx){sky(t,{moon:[330,230,110]});cloud(900,240,1.1,.6);cloud(1650,380,.9,.6);hill(1500,900,'#9aa0dc',1);}
 // il titube, rate l'escalade, tangue sur le rebord et bascule dedans
-function s3(t){const sk=t>40?Math.exp(-(t-40)*5):0;c.save();c.translate(sin(t*75)*20*sk,cos(t*66)*24*sk);s3in(t);c.restore()}
+const BM=38.75; // impact dans les cendres
+function s3(t){const sk=t>BM?Math.exp(-(t-BM)*5):0;c.save();c.translate(sin(t*75)*20*sk,cos(t*66)*24*sk);const z=1+.55*seg(t,32.3,33.2)*(1-seg(t,36.75,37.35)),q=(z-1)/.55;c.translate(W/2,H/2);c.scale(z,z);c.translate(-lerp(W/2,1330,q),-lerp(H/2,470,q));s3in(t);c.restore()}
 function s3in(t){roofset(t);
   const h=hicJ(t),CX=1400,TOP=594,B=150*.85,up=RY-B,e=0;
-  G(()=>team(t,{amp:.12,pos:i=>[330+i*245,0,sin(t*1.6+i*2)*.04],deer:[0,1,2].map(i=>({gal:0,eye:t>39.9&&t<41.4?'wide':['spiral','closed','drunk'][i]}))}),110,RY+4,0,.46);
-  let x=kf(t,[[26,470],[26.9,700],[27.4,610],[28.1,930],[28.4,880],[28.9,1190]]),y=up,rot=0,p={eye:'drunk',mouth:h*.7,hic:h,lean:sin(t*3.1)*.3,lh:[-135,-170+sin(t*4.2)*70],rh:[135,-170-sin(t*4.2)*70]};
-  if(t<28.9)Object.assign(p,walk(t*8,54));
-  else if(t<30.75){ // 1re tentative : il s'agrippe, pédale, glisse
-    const k=seg(t,28.95,29.3)*(1-E.i(clamp((t-30)/.7)));x=1222;y=up-150*k-(t>29.3&&t<30?Math.abs(sin(t*13))*16:0);p.lean=.1;p.eye=t>30?'wide':'closed';p.lh=[60,-300+sin(t*13)*8];p.rh=[122,-300-sin(t*13)*8];p.lb=30;p.mouth=.45;p.lf=[-30+sin(t*26)*34,14-cos(t*26)*22];p.rf=[44-sin(t*26)*34,14+cos(t*26)*22]}
-  else if(t<31.75){const k=1-seg(t,31.2,31.7);x=1190-40*k;rot=-1.0*k;y=up+44*k;p.lean=0;p.eye=k>.5?'spiral':'drunk';p.lf=[-34+50*k,-10*k];p.rf=[70,-20*k];p.lh=[-120,-90];p.rh=[120,-90]}
-  else if(t<32.7){ // élan
-    x=kf(t,[[31.75,1190],[32.1,1040],[32.7,1200,'i']]);Object.assign(p,walk(t*17,64,44));p.lean=t>32.1?.3:-.1;p.eye='wide'}
-  else if(t<33.15){const k=(t-32.7)/.45;x=lerp(1200,CX-10,k);y=lerp(up,515,k)-sin(k*PI)*190;rot=1.4*k;p.lean=0;p.eye='wide';p.mouth=.8;p.lh=[-90,-310];p.rh=[90,-310]}
-  else if(t<34.7){ // à plat ventre en travers, il se hisse
-    const k=seg(t,34.1,34.7);x=CX-10+10*k+sin(t*9)*8*(1-k);y=lerp(515,TOP+4-B,k);rot=(1.4+sin(t*9)*.09)*(1-k);p.lean=0;p.eye='closed';p.mouth=.35;p.lf=[-34+sin(t*20)*40*(1-k),-cos(t*20)*14*(1-k)];p.rf=[38-sin(t*20)*40*(1-k),0];p.lh=[-120,-250];p.rh=[120,-250]}
-  else if(t<37.35){ // équilibriste
-    const a=.12+.3*seg(t,34.9,37.2),w=sin((t-34.7)*4.4);x=CX+w*30*a*2;y=TOP+4-B;p.lean=w*a;p.eye=t>35.9?'wide':'drunk';p.mouth=.3+.5*seg(t,35.9,36.3);p.lh=[-150,-190+sin(t*15)*90];p.rh=[150,-190+cos(t*15)*90];if(w>0)p.lf=[-80*w-34*(1-w),-60*w];else p.rf=[-90*w+38*(1+w),60*w]}
+  G(()=>team(t,{amp:.12,pos:i=>[330+i*245,0,sin(t*1.6+i*2)*.04],deer:[0,1,2].map(i=>({gal:0,eye:t>BM-.1&&t<BM+1.4?'wide':['spiral','closed','drunk'][i]}))}),110,RY+4,0,.46);
+  let x=kf(t,[[26,560],[26.8,930],[27.1,885],[27.65,1200]]),y=up,rot=0,p={eye:'drunk',mouth:h*.7,hic:h,lean:sin(t*3.1)*.3,lh:[-135,-170+sin(t*4.2)*70],rh:[135,-170-sin(t*4.2)*70]};
+  if(t<27.7)Object.assign(p,walk(t*9,58));
+  else if(t<29.3){ // il s'agrippe, pédale dans le vide, glisse
+    const k=seg(t,27.72,28)*(1-E.i(clamp((t-28.65)/.62)));x=1222;y=up-150*k-(t>28&&t<28.65?Math.abs(sin(t*13))*16:0);p.lean=.1;p.eye=t>28.65?'wide':'closed';p.lh=[60,-300+sin(t*13)*8];p.rh=[122,-300-sin(t*13)*8];p.lb=30;p.mouth=.45;p.lf=[-30+sin(t*26)*34,14-cos(t*26)*22];p.rf=[44-sin(t*26)*34,14+cos(t*26)*22]}
+  else if(t<30.1){const k=1-seg(t,29.7,30.05);x=1190-40*k;rot=-1.0*k;y=up+44*k;p.lean=0;p.eye=k>.5?'spiral':'drunk';p.lf=[-34+50*k,-10*k];p.rf=[70,-20*k];p.lh=[-120,-90];p.rh=[120,-90]}
+  else if(t<30.95){ // élan
+    x=kf(t,[[30.1,1190],[30.4,1040],[30.95,1200,'i']]);Object.assign(p,walk(t*17,64,44));p.lean=t>30.4?.3:-.1;p.eye='wide'}
+  else if(t<31.4){const k=(t-30.95)/.45;x=lerp(1200,CX-10,k);y=lerp(up,515,k)-sin(k*PI)*190;rot=1.4*k;p.lean=0;p.eye='wide';p.mouth=.8;p.lh=[-90,-310];p.rh=[90,-310]}
+  else if(t<32.3){ // à plat ventre en travers, il se hisse
+    const k=seg(t,31.85,32.3);x=CX-10+10*k+sin(t*9)*8*(1-k);y=lerp(515,TOP+4-B,k);rot=(1.4+sin(t*9)*.09)*(1-k);p.lean=0;p.eye='closed';p.mouth=.35;p.lf=[-34+sin(t*20)*40*(1-k),-cos(t*20)*14*(1-k)];p.rf=[38-sin(t*20)*40*(1-k),0];p.lh=[-120,-250];p.rh=[120,-250]}
+  else if(t<36.7){ // 1) il glisse 2) suspendu au-dessus du vide, il se rattrape 3) il savoure... hic
+    const wob=seg(t,32.3,32.5)*(1-seg(t,32.7,32.8)),out=seg(t,32.7,33.1),creep=seg(t,33.1,34.1,'l'),back=seg(t,34.1,34.6,'back'),cal=seg(t,34.6,34.85),hold=out*(1-back);
+    rot=-(.86+.24*creep+.035*sin(t*31))*hold+sin(t*11)*.12*wob+seg(t,36.45,36.7)*.3;const fx=CX-78*hold;x=fx+B*sin(rot);y=TOP+4-B*cos(rot)-h*24;p.lean=-.12*hold;
+    p.eye=t>36.4?'wide':cal>.5?'happy':'wide';p.mouth=t>36.4?.9:cal>.5?.18:hold>.3?.75:.3;
+    const wm=t*(creep>0&&creep<1?17:9);p.lh=[lerp(-150+cos(wm)*40*hold,-165,cal),lerp(-200+sin(wm)*120,-255,cal)];p.rh=[lerp(150+sin(wm)*40*hold,165,cal),lerp(-200+cos(wm)*120,-255,cal)];
+    if(hold>0)p.rf=[38+70*hold,-55*hold,-.5*hold]}
   else{ // bascule, tête la première, jambes en l'air
-    const k=clamp((t-37.35)/.6),q=E.i(clamp((t-39.2)/.35));x=CX+sin(k*PI)*70+(t>37.95?sin(t*13)*7:0);rot=PI*E.io(k)+(t>37.95?sin(t*7)*.06:0);y=lerp(TOP+4-B,612,k)-sin(k*PI)*130+(t>37.95?38*seg(t,38.7,39.1)-9*Math.abs(sin(t*10)):0)+q*560;p.lean=0;p.eye='wide';p.mouth=.9;p.lh=[-70,-330];p.rh=[70,-330];const kk=t>37.95?1:0;p.lf=[-40+sin(t*17)*42*kk,-8+52*kk,sin(t*17)*.4*kk];p.rf=[44+cos(t*15)*42*kk,-8+52*kk,cos(t*15)*.4*kk]}
-  const S=()=>G(()=>santa(t,p),x-B*sin(rot),y+B*cos(rot),rot,.85),inside=t>37.75;
-  if(inside&&t<39.7){c.save();c.beginPath();c.rect(-300,-900,2600,900+TOP);c.rect(CX-105,TOP,210,400);c.clip();S();c.restore()}
-  chimney(CX,RY+10,230,210+(t>38&&t<39.2?Math.abs(sin(t*13))*6:t>40&&t<40.7?sin(t*60)*9*(40.7-t):0),{snow:t<33.1});house(-500,RY,3000,'#d9a5b5',14,t);goldIce(t,60,1180,RY+204,()=>.75,1);
-  ash(t,40.02,CX,TOP+10,{h:620,wind:-60});if(t>40&&t<42)debris(t,40.02,CX,TOP-20,10,['#5b3a34','#3a3038','#b5533c'],{v:240,s:.8,dry:1});
+    const k=clamp((t-36.7)/.55),up1=t>37.25;x=CX+B*sin(.3)*(1-k)+sin(k*PI)*70+(up1?sin(t*13)*7:0);rot=lerp(.3,PI,E.io(k))+(up1?sin(t*7)*.06:0);const q=E.i(clamp((t-38)/.35));y=lerp(TOP+4-B,612,k)-sin(k*PI)*130+(up1?-9*Math.abs(sin(t*10)):0)+q*560;p.lean=0;p.eye='wide';p.mouth=.9;p.lh=[-70,-330];p.rh=[70,-330];const kk=up1?1:0;p.lf=[-40+sin(t*17)*42*kk,-8+52*kk,sin(t*17)*.4*kk];p.rf=[44+cos(t*15)*42*kk,-8+52*kk,cos(t*15)*.4*kk]}
+  const S=()=>G(()=>santa(t,p),x-B*sin(rot),y+B*cos(rot),rot,.85),inside=t>37.07;
+  if(inside&&t<38.5){c.save();c.beginPath();c.rect(-300,-900,2600,900+TOP);c.rect(CX-105,TOP,210,400);c.clip();S();c.restore()}
+  chimney(CX,RY+10,230,210+(t>38.05&&t<BM?Math.abs(sin(t*30))*6:t>BM&&t<BM+.7?sin(t*60)*9*(BM+.7-t):0),{snow:t<31.35});house(-500,RY,3000,'#d9a5b5',14,t);goldIce(t,60,1180,RY+204,()=>.75,1);
+  ash(t,BM+.02,CX,TOP+10,{h:620,wind:-60});if(t>BM&&t<BM+2)debris(t,BM+.02,CX,TOP-20,10,['#5b3a34','#3a3038','#b5533c'],{v:240,s:.8,dry:1});
   if(!inside)S();
-  debris(t,33.1,CX,TOP-30,12,['#fff','#dfe4ff'],{v:300});puff(t,30.75,1150,RY-6,'#fff',1.15);debris(t,30.76,1150,RY-10,10,['#fff','#7b3550','#dfe4ff'],{v:260,s:.7,dry:1});
-  if(t>30.75&&t<31.6)stars(t,1000,RY-150);snow(t,100,2);
-  boom(t,30.75,'OUPS !',820,430,.75,'#c9f7ff',.8,'#2a62d8');boom(t,33.15,'OUF !',1130,330,.8);boom(t,40.0,'BOUM !',1000,430,1.25,'#ff8a3c');hicFx(t,t>34?CX+190:x+140,t>34?250:390)}
+  debris(t,31.35,CX,TOP-30,12,['#fff','#dfe4ff'],{v:300});puff(t,29.3,1150,RY-6,'#fff',1.15);debris(t,29.31,1150,RY-10,10,['#fff','#7b3550','#dfe4ff'],{v:260,s:.7,dry:1});
+  if(t>29.3&&t<30)stars(t,1000,RY-150);snow(t,100,2);
+  boom(t,BM,'BOUM !',1000,430,1.25,'#ff8a3c');hicFx(t,CX+190,250)}
 
 // ---------- salon
 const FX=330,FL=900,BX=1130;
@@ -122,7 +127,7 @@ function s4(t){const z=seg(t,54.5,55.1)*(1-seg(t,57.5,57.7)),sh=(t>61.45?Math.ex
   if(z>0){c.globalAlpha=z*.35;c.fillStyle=rg(zx,zy,240,760,'rgba(20,0,40,0)','#14001f');c.fillRect(-300,-300,2600,1700);c.globalAlpha=1}
   c.restore();
   if(t>53.65&&t<54.5)boom(t,53.65,'SSSSS...',1400,330,.8,'#c8f58a',.85,'#2c6b2c');
-  boom(t,58.6,'GNAP !',900,430,.8);boom(t,60.6,'GNAP !',1330,470,.8);boom(t,61.45,'BONG !',720,480,1);hicFx(t,x+140,y-430)}
+  boom(t,58.6,'CLAC !',900,430,.8);boom(t,60.6,'CLAC !',1330,470,.8);boom(t,61.45,'BONG !',720,480,1);hicFx(t,x+140,y-430)}
 
 function s5(t){roofset(t);const CX=1420,off=t>64.2?E.i(clamp((t-64.2)/1.2)):0,fl=clamp((t-62.4)/1.2);
   const X=300+off*2100,Y=RY+4-off*900+(t>63.6?0:0),land=t>63.6?Math.exp(-(t-63.6)*7)*sin((t-63.6)*24)*16:0;

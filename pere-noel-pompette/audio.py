@@ -41,8 +41,10 @@ def thud(): return layer(.6,(rec("catapult_die2.wav",.08,.6,.65,hi=900),0,1.))
 def rumble(): return layer(.95,(rec("falling_rocks.ogg",1.3,2.3,.85,hi=1800),0,.8),*[(rec("catapult_die2.wav",.08,.35,.8+.1*k,hi=1400,fade=.2),a,.8) for k,a in enumerate((.02,.24,.45,.64))])
 def ashfall(): return layer(2.6,(rec("tech_building_fall1.wav",0,2.2,.7,hi=1300,fade=1.5),0,1.),(rec("catapult_die1.wav",0,.9,.7,hi=2200),0,.7),(rec("falling_rocks.ogg",.2,2.4,1.,lo=300,hi=4500,fade=1.2),.25,.22))
 def brick(): return layer(.7,(rec("catapult_die1.wav",0,.3,1.35,lo=250),0,1.),(rec("falling_rocks.ogg",2.15,2.6,1.2),.18,.4))
-def bite():                                   # fente du serpent (0,38 s d'élan) puis mâchoire : grognement, crocs, lame qui tinte
-    return layer(1.3,(rec("snake_attack2.wav",0,.85),0,.75),(rec("wyvern_phys.ogg",0,None,1.12),.30,1.),(rec("wyvern_hit.ogg",0,None,.8,hi=2500),.36,.45),(rec("guard_attack4.wav",.283,None,1.,lo=4200,fade=.2),.385,.30))
+def bite():                                   # piège à loup : sifflement d'élan, puis mâchoire d'acier en deux temps (CLA-CLAC)
+    lame=lambda sp,lo:rec("guard_attack4.wav",.283,None,sp,lo=lo,fade=.25)
+    return layer(1.3,(rec("snake_attack2.wav",0,.42,fade=.06),0,.45),(rec("catapult_die1.wav",0,.09,1.5,lo=180,fade=.07),.38,.9),(lame(.55,1500),.38,1.),(lame(1.,3500),.38,.6),
+        (lame(.72,2000),.425,.75),(rec("catapult_die1.wav",0,.06,2.,lo=400,fade=.05),.425,.6),(rec("wyvern_phys.ogg",0,None,1.12),.44,.28))
 def whoosh(d=.7,lo=250,hi=2600): t=T(d); e=np.sin(np.pi*t/d)**2; return filt(noise(d),[lo,hi],"band")*e*1.6
 def hiss(): return rec("snake_attack4.wav")
 def scrape(): t=T(.7); return filt(noise(.7),[250,2200],"band")*(.55+.45*np.sin(2*np.pi*17*t))*np.sin(np.pi*t/.7)*1.4
