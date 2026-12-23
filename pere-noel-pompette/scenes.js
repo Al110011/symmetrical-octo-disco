@@ -147,20 +147,22 @@ function s4(t){const z=seg(t,54.5,55.1)*(1-seg(t,57.5,57.7)),sh=t>45?1.6*Math.ex
   boom(t,45,'BOUM !',860,380,1.25,'#ff8a3c');boom(t,58.6,'CLAC !',900,430,.8);hicFx(t,x+140,y-430)}
 
 // ---------- la cachette : dans le sapin, hic, les épines tombent, deuxième morsure (reprend s4 à 59 s)
-const HIC=3.75,FALL=4.4,RUN=6.85,BITE=7.3,UP=7.775,BONG=8.075;
+const HIC=3.75,FALL=4.4,RUN=6.85,BITE=7.3,ARR=7.85,UP=10.025,BONG=10.325;   // ARR..UP : dos à la cheminée, le serpent avance
 function s10(T){const t=T,u=T-120,hid=u>.72&&u<RUN,h=hicJ(t),sh=u>BONG?Math.exp(-(u-BONG)*6):0;
-  const a=seg(u,.75,1.3)*(1-seg(u,RUN-.1,RUN+.15)),b=seg(u,2.9,3.08)*(1-seg(u,FALL,FALL+.12)),z=lerp(lerp(1,1.38,a),2.5,b);
-  c.save();c.translate(W/2+sin(t*70)*16*sh,H/2+cos(t*61)*16*sh);c.scale(z,z);c.translate(-lerp(lerp(W/2,1370,a),1700,b),-lerp(lerp(H/2,610,a),650,b));
+  const a=seg(u,.75,1.3)*(1-seg(u,RUN-.1,RUN+.15)),b=seg(u,2.9,3.08)*(1-seg(u,FALL,FALL+.12)),g=seg(u,7.95,8.7)*(1-seg(u,UP-.12,UP+.1)),z=lerp(lerp(lerp(1,1.38,a),2.5,b),1.5,g);
+  c.save();c.translate(W/2+sin(t*70)*16*sh,H/2+cos(t*61)*16*sh);c.scale(z,z);c.translate(-lerp(lerp(lerp(W/2,1370,a),1700,b),590,g),-lerp(lerp(lerp(H/2,610,a),650,b),690,g));
   room(t);warm();
   // Père Noël
-  const x=u<.6?sx4(59+u):kf(u,[[.6,1500],[.85,TX],[RUN,TX],[UP,FX,'l']]),k=clamp((u-RUN)/(UP-RUN));let y=FL+36,sc=.95,f=1;
+  const x=u<.6?sx4(59+u):kf(u,[[.6,1500],[.85,TX],[RUN,TX],[ARR,FX+10,'l']]),k=clamp((u-RUN)/(ARR-RUN));let y=FL+36,sc=.95,f=1;
   const p={soot:1,hat:u<BITE,hic:h,eye:'wide',mouth:.5};
   if(u<.85){Object.assign(p,walk(t*19,70,50));p.lh=[-110,-330+sin(t*22)*30];p.rh=[120,-330+cos(t*22)*30];p.lean=.16;y-=Math.abs(sin(t*19))*16}
   else if(u<RUN){const w=seg(u,6,6.12);p.lh=[-178,-238+w*14*sin(t*34)];p.rh=[178,-238-w*14*sin(t*34)];p.lb=4;p.rb=-4;p.eye=w>.4?'wide':'happy';p.big=.4*w;p.mouth=w>.4?.25:.55;const q=seg(u,5.9,6.1);if(q>0){p.front=1;p.lh=[lerp(-178,-26,q),lerp(-238,-62,q)];p.rh=[lerp(178,30,q),lerp(-238,-58,q)];p.lb=lerp(4,30,q);p.rb=lerp(-4,-30,q);p.lean=sin(t*30)*.07*q;p.head=-sin(t*30)*.05*q;p.mouth=.35;y-=78*q+Math.abs(sin(t*15))*10*q}}
-  else if(u<UP){Object.assign(p,walk(t*24,80,60));p.front=1;p.lh=[-120,-330+sin(t*26)*30];p.rh=[24,-58];p.rb=-30;p.lean=.2;p.mouth=.95;p.big=.35;f=-1;y-=sin(k*PI)*235+78*(1-k)}
-  else{p.lh=[-70,-340];p.rh=[70,-340];y-=E.i(clamp((u-UP)/.4))*800;sc=.72}
+  else if(u<ARR){Object.assign(p,walk(t*24,80,60));p.front=1;p.lh=[-120,-330+sin(t*26)*30];p.rh=[24,-58];p.rb=-30;p.lean=.2;p.mouth=.95;p.big=.35;f=-1;y-=sin(k*PI)*235+78*(1-k)}
+  else if(u<UP){ // coincé : il recule, se retient à deux mains, tremble... et ça part
+    const q=seg(u,ARR,ARR+.2),T_=.6+.6*seg(u,8.6,9.8);Object.assign(p,{front:1,lh:[lerp(-120,-26,q),lerp(-300,-62,q)],rh:[30,-58],lb:30,rb:-30,lf:[-16+sin(t*46)*3,0],rf:[20-sin(t*46)*3,0],knee:-16,lean:sin(t*62)*.035*T_,head:-sin(t*55)*.05*T_,eye:'wide',big:.25+.75*seg(u,8.3,9.7),mouth:.18+.2*Math.abs(sin(t*34)),wet:seg(u,8.65,9.5)});y-=Math.abs(sin(q*PI))*16}
+  else{p.wet=1;p.lh=[-70,-340];p.rh=[70,-340];y-=E.i(clamp((u-UP)/.4))*800;sc=.72}
   const S=()=>G(()=>santa(t,p),x,y,0,sc*f,sc),inF=u>UP-.03;
-  fireplace(t,inF?S:null);
+  fireplace(t,inF?S:null);const pud=seg(u,8.95,UP-.1);if(pud>0)el(x,FL+42,120*pud,17*pud,'#ffd84a',5,0,'#b57a10');
   const d=u-FALL,sd=u-6.25,fallen=clamp(sd/.38),off=Math.max(0,sd-.38);
   const star_=sd<0?[0,-660,.35*seg(u,5.95,6.2)]:off>0?[90+off*330,Math.min(-14,-345-420*off+2200*off*off),.4+off*7]:[34*fallen,lerp(-660,-345,fallen*fallen),.35+fallen*1.2];
   const jolt=(q,A)=>u>q?Math.exp(-(u-q)*4)*sin((u-q)*26)*A:0;
@@ -171,23 +173,24 @@ function s10(T){const t=T,u=T-120,hid=u>.72&&u<RUN,h=hicJ(t),sh=u>BONG?Math.exp(
   basket();
   if(!hid&&!inF)S();
   // serpent : fouille, renonce, se retourne, bondit
-  const nx=u<.6?nx4(59+u):kf(u,[[.6,nx4(59.6)],[1.25,1300],[1.9,1330],[2.2,1425],[2.55,1425],[3.2,985],[RUN,1010],[BITE,1120,'i'],[7.45,1080],[BONG,420,'i'],[BONG+.25,470,'o']]);
+  const nx=u<.6?nx4(59+u):kf(u,[[.6,nx4(59.6)],[1.25,1300],[1.9,1330],[2.2,1425],[2.55,1425],[3.2,985],[RUN,1010],[BITE,1120,'i'],[7.45,1080],[8.1,1090],[9.6,700],[UP-.15,730],[BONG,420,'i'],[BONG+.25,470,'o']]);
   const D0=u<2.5?1:u<5.35?lerp(1,-1,seg(u,2.55,2.85)):u<7.35?lerp(-1,1,seg(u,5.35,5.75)):lerp(1,-1,seg(u,7.35,7.5)),D=(D0<0?-1:1)*Math.max(.35,Math.abs(D0));
-  const sn=u>BITE-.35&&u<BITE?sin((u-BITE+.35)/.35*PI*.5):0,ny=kf(u,[[0,810],[.6,790],[1.25,650],[2.2,630],[2.55,630],[3.2,700],[5.35,700],[5.8,610],[RUN,620],[BITE,430,'i'],[7.55,800]])+(u>1&&u<RUN?sin(t*4)*10:0);
-  const pts=[...Array(34)].map((_,i)=>{const q=i/33;return[nx-D*(1-q)*520,lerp(FL+62+sin(q*17-t*(u>1&&u<RUN?7:24))*24,ny+8,Math.pow(q,5))]});snakeBody(pts,16,48);
+  const sn=u>BITE-.35&&u<BITE?sin((u-BITE+.35)/.35*PI*.5):u>8&&u<BONG?seg(u,9.55,UP):0,ny=kf(u,[[0,810],[.6,790],[1.25,650],[2.2,630],[2.55,630],[3.2,700],[5.35,700],[5.8,610],[RUN,620],[BITE,430,'i'],[7.55,800],[8,800],[8.6,650],[9.6,600],[UP-.15,580],[BONG,800,'i']])+(u>1&&u<RUN||u>8&&u<UP?sin(t*4)*10:0),ph=59*24+[[0,1,24],[1,RUN,7],[RUN,8,24],[8,UP,7],[UP,99,24]].reduce((a,[p,q,w])=>a+clamp(u-p,0,q-p)*w,0);
+  const pts=[...Array(34)].map((_,i)=>{const q=i/33;return[nx-D*(1-q)*520,lerp(FL+62+sin(q*17-ph)*24,ny+8,Math.pow(q,5))]});snakeBody(pts,16,48);
   G(()=>snakeHead(t,0,0,0,{angry:u<1||u>5.8&&u<BONG,open:sn,hat:u>BITE,look:u>1.3&&u<2.5?sin(u*9)*6:0}),nx,ny,0,(D<0?-1:1)*1.05,1.05);
   if(u>BONG)stars(t,nx,ny-80);puff(t,120+UP-.1,FX,FL-20,'#3b3145',.75);
   hicFx(t,TX+150,520,'hic',.36);boom(t,120+FALL+.12,'FLOUF !',1330,330,.95,'#b9f0a8',.8,'#1d6a42');
-  c.restore();boom(t,120+BITE,'CLAC !',1330,300,.9);boom(t,120+BONG,'BONG !',720,480,1)}
+  c.restore();boom(t,120+BITE,'CLAC !',1330,300,.9,'#ffd23c',.75);boom(t,120+BONG,'BONG !',720,480,1)}
 
 const JET=60.5,SIT=61.92,LIT=63.05;
 function s5(t){roofset(t);const CX=1420,off=t>64.2?E.i(clamp((t-64.2)/1.2)):0,k=clamp((t-JET)/(SIT-JET)),X=300+off*2100,Y=RY+4-off*900,land=t>SIT?Math.exp(-(t-SIT)*7)*sin((t-SIT)*24)*16:0;
   const bz=(s,a,b,c,d)=>(1-s)**3*a+3*(1-s)**2*s*b+3*(1-s)*s*s*c+s**3*d,pos=s=>[bz(s,CX,CX-60,420,318),bz(s,600,-40,-40,640)];
   // l'arc : jaillit, gèle depuis la cheminée, s'allume
-  const N=64,END=.9,fr=seg(t,60.95,62.35,'l'),on=t>LIT?seg(t,LIT,LIT+.25):0,tip=Math.min(k,END),pt=i=>{const s=i/N*END,q=pos(s),liq=s/END>fr?1:0;return[q[0]-78*(1-s)**5+liq*sin(s*40-t*26)*6,q[1]+liq*cos(s*34-t*24)*6]};
+  const N=64,END=.9,fr=seg(t,61.7,62.8,'l'),on=t>LIT?seg(t,LIT,LIT+.25):0,tip=Math.min(k,END),pt=i=>{const s=i/N*END,q=pos(s),liq=s/END>fr?1:0;return[q[0]-78*(1-s)**5+liq*sin(s*46-t*26)*9,q[1]+liq*cos(s*38-t*24)*9+liq*14*sin(s*9+t*5)]};
   if(t>JET){const n=Math.floor(tip/END*N),ps=[...Array(n+1)].map((_,i)=>pt(i)),ice=ps.slice(0,Math.floor(fr*N)+1);
     if(on)for(let i=2;i<=n;i+=4)glow(...ps[i],120,on*.6*twinkle(t,i));
-    if(ps.length>1){line(ps,30,'#9a5a08');line(ps,20,'#ffd23c')}
+    if(ps.length>1){line(ps,21,'#b57a10');line(ps,13,'#ffe14a')}
+    if(fr<1)for(let i=0;i<26;i++){const a=(t*1.5+rnd(i))%1,j=Math.floor(rnd(i+40)*n);if(ps[j]&&j>fr*N)G(()=>P(()=>{c.moveTo(0,-15);c.quadraticCurveTo(12,4,0,10);c.quadraticCurveTo(-12,4,0,-15)},'#ffe14a',4,'#b57a10'),ps[j][0],ps[j][1]+18+260*a*a,0,(1-a*.5))}
     for(let i=3;i<ice.length-1;i+=2){const g=clamp((fr*N-i)/9),[x,y]=ice[i],L=(26+rnd(i+70)*74)*g;poly([[x-12,y+6],[x+12,y+6],[x+2,y+12+L]],'#ffcf3f',5,'#9a5a08')}
     if(ice.length>1){line(ice,34,'#9a5a08');line(ice,24,'#ffcf3f');line(ice.map(([x,y])=>[x-2,y-5]),5,'rgba(255,255,255,.8)')}
     if(on)for(let i=2;i<=n;i+=3){const[x,y]=ps[i];el(x,y+20,13*on,17*on,['#ff5a5a','#4fd1ff','#fff7b8','#6fe08a'][(i/3+Math.floor(t*3)|0)%4],5);if(i%4==0)spark(x,y,34*twinkle(t*.8,i),on)}
@@ -196,12 +199,12 @@ function s5(t){roofset(t);const CX=1420,off=t>64.2?E.i(clamp((t-64.2)/1.2)):0,k=
   // vol : tête la première, le jet pousse ; en bout de course il pirouette et retombe assis
   const fly=t<SIT,fear=seg(t,60.05,60.2)*(1-seg(t,JET,JET+.1));
   if(fly){const q=pos(k),b=pos(Math.min(1,k+.02)),a=pos(Math.max(0,k-.02)),ang=Math.atan2(b[1]-a[1],b[0]-a[0])+PI/2,tan=ang>PI/2?ang-TAU:ang,rot=lerp(k<.03?0:tan,-TAU,seg(k,.72,1));
-    G(()=>G(()=>santa(t,{soot:1,hat:false,eye:'wide',big:.5+.5*fear,mouth:1-.6*fear,...walk(t*22,40,30),lh:[-130,-320+sin(t*24)*30],rh:[130,-320+cos(t*24)*30]}),0,20),q[0]+sin(t*75)*7*fear,q[1]+lerp(150,0,seg(t,59.75,60.0,'o')),rot,.7)}
+    G(()=>G(()=>santa(t,{soot:1,hat:false,eye:'wide',big:.5+.5*fear,mouth:1-.6*fear,...walk(t*22,40,30),wet:1,...(t<JET?{lf:[-16,0],rf:[20,0],front:1,lh:[-26,-62],rh:[30,-58],lb:30,rb:-30}:{lh:[-130,-320+sin(t*24)*30],rh:[130,-320+cos(t*24)*30]})}),0,20),q[0]+sin(t*75)*7*fear,q[1]+lerp(150,0,seg(t,59.75,60.0,'o'))-28*(1-seg(t,JET,JET+.12)),rot,.7)}
   chimney(CX,RY+10,230,210,{snow:false});house(-500,RY,3000,'#d9a5b5',14,t);
   if(t>JET)for(let i=0;i<10;i++){const q=(t-JET)*1.1-i*.08;if(q>0&&q<1)el(CX+sin(i*3)*60*q,560-q*430,30+q*60,undefined,`rgba(70,60,85,${.8*(1-q)})`,0)}
   const wow=t>LIT,sk=1-seg(t,LIT,LIT+.3);   // il tremble encore ; l'arc s'allume : gêné
-  G(()=>team(t,{amp:off>0?1:.15,pos:i=>[330+i*245,off>0?sin(t*4+i)*40:0,off>0?sin(t*3+i)*.2:0],deer:[0,1,2].map(i=>({gal:t>64.1?1:0,sp:16,look:i==1&&t>63.3&&t<64?-1:0,blink:i==1&&t>63.6&&t<63.75,eye:i!=1&&(t>SIT&&t<SIT+.5||wow&&t<64.1)?'wide':['spiral','drunk','drunk'][i]})),
-    santa:t>=SIT?rider(t,t>64.1?{soot:1,hat:false,eye:'wide',mouth:.8,lh:[-130,-250+sin(t*20)*30],rh:[130,-250+cos(t*20)*30]}:{soot:1,hat:false,eye:t>63.75?'happy':'wide',big:.55*sk,mouth:.12+.3*sk*Math.abs(sin(t*38)),lean:sin(t*70)*.05*sk,head:lerp(.02,wow&&t<63.7?-.14:.12,1-sk),front:1,lh:[-24,-72],rh:[28,-68],lb:30,rb:-30},22,-66+land):null}),X+(t>SIT&&!wow?sin(t*70)*3:0),Y+land,-off*.45+land*.004,S_);
+  G(()=>team(t,{amp:off>0?1:.15,pos:i=>[330+i*245,off>0?sin(t*4+i)*40:0,off>0?sin(t*3+i)*.2:0],deer:[0,1,2].map(i=>({gal:t>64.1?1:0,sp:16,look:i==1?(t>62.3&&t<63.45?-1:t>=63.45&&t<64.2?.9:0):0,blush:i==1?seg(t,62.9,63.4):0,blink:i==1&&t>63.4&&t<63.52,eye:i!=1&&(t>SIT&&t<SIT+.5||wow&&t<64.1)?'wide':['spiral','drunk','drunk'][i]})),
+    santa:t>=SIT?rider(t,t>64.1?{soot:1,hat:false,eye:'wide',mouth:.8,lh:[-130,-250+sin(t*20)*30],rh:[130,-250+cos(t*20)*30]}:{soot:1,hat:false,wet:1,eye:t>63.75?'happy':'wide',big:.55*sk,mouth:.12+.3*sk*Math.abs(sin(t*38)),lean:sin(t*70)*.05*sk,head:lerp(.02,wow&&t<63.7?-.14:.12,1-sk),front:1,lh:[-24,-72],rh:[28,-68],lb:30,rb:-30},22,-66+land):null}),X+(t>SIT&&!wow?sin(t*70)*3:0),Y+land,-off*.45+land*.004,S_);
   puff(t,SIT,320,740,'#fff',1.3);
   boom(t,JET+.2,'FFFIOUUU !',1000,420,1,'#ff8a3c',.7);boom(t,60.02,'SSSSS...',1050,640,.95,'#b9f0a8',.55,'#1d6a42');boom(t,SIT,'BOUM !',700,470,.8,'#ffd23c',.32);snow(t,100,2)}
 
