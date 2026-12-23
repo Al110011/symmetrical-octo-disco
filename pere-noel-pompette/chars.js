@@ -69,7 +69,7 @@ function santa(t,p){const j=p.hic||0;if(!p.noLegs)legs(p);
   G(()=>{c.translate(0,-j*16);const lh=p.lh||[-120,-130],rh=p.rh||[120,-130];
     const La=()=>sleeve([-64,-128],[lh[0],lh[1]+85],p.lb??14,p),Ra=()=>sleeve([66,-128],[rh[0],rh[1]+85],p.rb??-14,p),
       cap=x=>el(x,-127,24,22,p.soot?'#b22a33':RED,0),lo=p.front||(rh[1]+85>-40&&rh[0]<100);   // cap : fond l'épaule dans le manteau
-    if(!p.front)La();if(!lo)Ra();coat(p);if(p.wet)shade(coatPath,()=>{const w=p.wet;el(5,24,96*w,74*w,'rgba(58,4,14,.62)',0);el(5,50,96*w,26*w,'rgba(255,205,40,.75)',0)});
+    if(!p.front)La();if(!lo)Ra();coat(p);if(p.wet)shade(coatPath,()=>{const w=p.wet;c.fillStyle='rgba(52,2,12,.6)';c.beginPath();for(const[X,Y,A,B]of[[4,8,62,50],[-44,30,46,44],[52,34,46,42],[4,46,84,34]]){c.moveTo(X+A*w,Y);c.ellipse(X,Y,A*w,B*w,0,0,TAU)}c.fill();if(w>.3){const q=(w-.3)/.7;for(const[X,A]of[[-46,36],[4,40],[56,34]])el(X,50,A*q,21*q,'rgba(233,196,72,.72)',0)}});
     G(()=>santaHead(t,{...p,swing:(p.swing||0)+sin(t*3)*.35+j}),4,-206,(p.head||0)+sin(t*2.3)*.07-j*.15);
     if(p.mug)G(()=>mug(t),rh[0]+22,rh[1]+62,sin(t*2.7)*.3);
     if(p.front){La();cap(-60)}if(lo){Ra();cap(62)}},0,-85+(p.crouch||0),p.lean||0)}

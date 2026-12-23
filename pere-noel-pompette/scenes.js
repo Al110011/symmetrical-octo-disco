@@ -156,13 +156,13 @@ function s10(T){const t=T,u=T-120,hid=u>.72&&u<RUN,h=hicJ(t),sh=u>BONG?Math.exp(
   const x=u<.6?sx4(59+u):kf(u,[[.6,1500],[.85,TX],[RUN,TX],[ARR,FX+10,'l']]),k=clamp((u-RUN)/(ARR-RUN));let y=FL+36,sc=.95,f=1;
   const p={soot:1,hat:u<BITE,hic:h,eye:'wide',mouth:.5};
   if(u<.85){Object.assign(p,walk(t*19,70,50));p.lh=[-110,-330+sin(t*22)*30];p.rh=[120,-330+cos(t*22)*30];p.lean=.16;y-=Math.abs(sin(t*19))*16}
-  else if(u<RUN){const w=seg(u,6,6.12);p.lh=[-178,-238+w*14*sin(t*34)];p.rh=[178,-238-w*14*sin(t*34)];p.lb=4;p.rb=-4;p.eye=w>.4?'wide':'happy';p.big=.4*w;p.mouth=w>.4?.25:.55;const q=seg(u,5.9,6.1);if(q>0){p.front=1;p.lh=[lerp(-178,-26,q),lerp(-238,-62,q)];p.rh=[lerp(178,30,q),lerp(-238,-58,q)];p.lb=lerp(4,30,q);p.rb=lerp(-4,-30,q);p.lean=sin(t*30)*.07*q;p.head=-sin(t*30)*.05*q;p.mouth=.35;y-=78*q+Math.abs(sin(t*15))*10*q}}
-  else if(u<ARR){Object.assign(p,walk(t*24,80,60));p.front=1;p.lh=[-120,-330+sin(t*26)*30];p.rh=[24,-58];p.rb=-30;p.lean=.2;p.mouth=.95;p.big=.35;f=-1;y-=sin(k*PI)*235+78*(1-k)}
+  else if(u<RUN){const w=seg(u,6,6.12);p.lh=[-178,-238+w*14*sin(t*34)];p.rh=[178,-238-w*14*sin(t*34)];p.lb=4;p.rb=-4;p.eye=w>.4?'wide':'happy';p.big=.4*w;p.mouth=w>.4?.25:.55;const q=seg(u,5.9,6.1);if(q>0){const v=sin(t*58);p.lh=[lerp(-178,-104,q)+v*5,lerp(-238,-228,q)];p.rh=[lerp(178,108,q)-v*5,lerp(-238,-228,q)];p.lb=lerp(4,34,q);p.rb=lerp(-4,-34,q);p.lean=v*.035*q;p.head=-sin(t*51)*.05*q;p.crouch=14*q;p.big=.75*q;p.mouth=.2+.25*Math.abs(sin(t*36))}}
+  else if(u<ARR){Object.assign(p,walk(t*24,80,60));p.lh=[-120,-330+sin(t*26)*30];p.rh=[120,-330+cos(t*26)*30];p.lean=.2;p.mouth=.95;p.big=.35;f=-1;y-=sin(k*PI)*235}
   else if(u<UP){ // coincé : il recule, se retient à deux mains, tremble... et ça part
-    const q=seg(u,ARR,ARR+.2),T_=.6+.6*seg(u,8.6,9.8);Object.assign(p,{front:1,lh:[lerp(-120,-26,q),lerp(-300,-62,q)],rh:[30,-58],lb:30,rb:-30,lf:[-16+sin(t*46)*3,0],rf:[20-sin(t*46)*3,0],knee:-16,lean:sin(t*62)*.035*T_,head:-sin(t*55)*.05*T_,eye:'wide',big:.25+.75*seg(u,8.3,9.7),mouth:.18+.2*Math.abs(sin(t*34)),wet:seg(u,8.65,9.5)});y-=Math.abs(sin(q*PI))*16}
+    const q=seg(u,ARR,ARR+.2),T_=.6+.6*seg(u,8.6,9.8);Object.assign(p,{front:1,lh:[lerp(-120,-26,q),lerp(-300,-62,q)],rh:[lerp(120,30,q),lerp(-300,-58,q)],lb:30*q,rb:-30*q,lf:[-16+sin(t*46)*3,0],rf:[20-sin(t*46)*3,0],knee:-16,lean:sin(t*62)*.035*T_,head:-sin(t*55)*.05*T_,eye:'wide',big:.25+.75*seg(u,8.3,9.7),mouth:.18+.2*Math.abs(sin(t*34)),wet:seg(u,8.65,9.5)});y-=Math.abs(sin(q*PI))*16}
   else{p.wet=1;p.lh=[-70,-340];p.rh=[70,-340];y-=E.i(clamp((u-UP)/.4))*800;sc=.72}
   const S=()=>G(()=>santa(t,p),x,y,0,sc*f,sc),inF=u>UP-.03;
-  fireplace(t,inF?S:null);const pud=seg(u,8.95,UP-.1);if(pud>0)el(x,FL+42,120*pud,17*pud,'#ffd84a',5,0,'#b57a10');
+  fireplace(t,inF?S:null);
   const d=u-FALL,sd=u-6.25,fallen=clamp(sd/.38),off=Math.max(0,sd-.38);
   const star_=sd<0?[0,-660,.35*seg(u,5.95,6.2)]:off>0?[90+off*330,Math.min(-14,-345-420*off+2200*off*off),.4+off*7]:[34*fallen,lerp(-660,-345,fallen*fallen),.35+fallen*1.2];
   const jolt=(q,A)=>u>q?Math.exp(-(u-q)*4)*sin((u-q)*26)*A:0;
@@ -221,7 +221,7 @@ function s6(t){const D=Math.hypot(t-65.8,.15);const cu=seg(t,71.65,71.85)*1,z=1+
   sky(t,{moon:[790,400,330]});for(let i=0;i<5;i++)cloud(((i*600+D*150)%3000+3000)%3000-400,180+rnd(i+2)*560,1+rnd(i)*.7,.55);hill(85000-D*240,980,'#aab0e6',1);
   const e=mouth(t),fall=0,wv=sin(t*6)*26,sad=t>71.3&&t<74,all=0;
   const tn=seg(t,65.5,66),gr=seg(t,65.75,66.8),dr=Math.cos(tn*PI),sc=lerp(.44,1.02,gr);
-  G(()=>team(t,{mir:dr<0,amp:lerp(.8,.15,cu),santa:rider(t,{soot:1,hat:false,mouth:Math.max(e,all?.9:0),lean:sin(t*2)*.2,head:sad?.12:0,eye:all?'wide':t>69&&t<70.3?'happy':'drunk',rh:sad?[130,-150]:[150,-280+wv],lh:[-125,-170],mug:0},22,-66,.95),
+  G(()=>team(t,{mir:dr<0,amp:lerp(.8,.15,cu),santa:rider(t,{soot:1,hat:false,wet:1,mouth:Math.max(e,all?.9:0),lean:sin(t*2)*.2,head:sad?.12:0,eye:all?'wide':t>69&&t<70.3?'happy':'drunk',rh:sad?[130,-150]:[150,-280+wv],lh:[-125,-170],mug:0},22,-66,.95),
     deer:[{eye:all?'wide':'spiral'},{look:t<72.05?-1:t<73.95?0:.9,blink:t>72.0&&t<72.2,head:t<72.2&&t>71.7?.07:0,mouth:mouth(t,'renne')*1.6},{eye:all?'wide':'drunk'}]}),kf(t,[[64.875,-60],[65.6,1420,'l'],[65.85,1590,'o'],[66.85,1490]]),lerp(kf(t,[[64.875,470],[65.7,330]]),860,gr)+sin(t*1.8)*34*(1-cu),-dr*.12*(1-gr)+sin(t*1.4)*.07*gr*(1-cu),(dr<0?-1:1)*Math.max(.18,Math.abs(dr))*sc,sc);
   snow(t,110,2);c.restore();const X=1400,Y=440+sin(t*1.8)*34;
   bubble(t,'j1','Joyeux... Jonoyeux...',1300,170,X,Y);bubble(t,'j2','NOYEUX JOËL !',1300,170,X,Y,{fs:84});bubble(t,'j3','Oh, et puis zut !',1280,175,X,Y,{end:71.68,fs:70});bubble(t,'renne','Joyeux Noël.',440,190,830,560,{end:73.9,fs:84});
@@ -251,7 +251,7 @@ function s12(T){const t=T,u=T-140,CX=1420,sc=.15,C=arcPt(sc),rel=u>GO,k=clamp((u
 
 function s7(t){const sh=Math.exp(-(t-75)*4);c.save();c.translate(sin(t*70)*26*sh,cos(t*63)*26*sh);sky(t,{moon:[1640,190,100]});cloud(200,230,1,.6);hill(700,800,'#9aa0dc',1);
   // planté dans la neige
-  const L=(x,s)=>G(()=>santa(t,{soot:1,hat:false,lf:[-60+sin(t*9)*26,46,.2],rf:[60+cos(t*8)*26,46,-.2],lh:[-120,-100],rh:[120,-100]}),x,560,PI+sin(t*5)*.05,s,s);const wrap=k=>[...Array(13)].map((_,i)=>{const a=i/12*2-1;return[960+a*(112+k*4),640+k*62+(1-a*a)*20*(k%2?1:-1)+a*16]});L(960,.95);for(let k=0;k<3;k++)gold(t+k,wrap(k),.6,.22,0);
+  const L=(x,s)=>G(()=>santa(t,{soot:1,wet:1,hat:false,lf:[-60+sin(t*9)*26,46,.2],rf:[60+cos(t*8)*26,46,-.2],lh:[-120,-100],rh:[120,-100]}),x,560,PI+sin(t*5)*.05,s,s);const wrap=k=>[...Array(13)].map((_,i)=>{const a=i/12*2-1;return[960+a*(112+k*4),640+k*62+(1-a*a)*20*(k%2?1:-1)+a*16]});L(960,.95);for(let k=0;k<3;k++)gold(t+k,wrap(k),.6,.22,0);
   G(()=>deer(t,{s:1,sober:1,cloth:'#4f6fd8',look:t>76.2?0:-1,blink:t>76.9&&t<77.1}),560,893,0,.8);
   for(const[x,s,r]of[[250,0,.5],[1420,2,-.4]])G(()=>deer(t,{s,red:s==2,gal:.5,sp:5,eye:'spiral',scarf:s?'#4fd1ff':'#ffc93c'}),x,985,r*.35,.72);
   P(()=>{c.moveTo(-300,H+300);c.lineTo(-300,900);c.bezierCurveTo(300,850,560,900,760,850);c.bezierCurveTo(900,800,1040,800,1160,850);c.bezierCurveTo(1400,900,1700,850,W+300,890);c.lineTo(W+300,H+300);c.closePath()},'#f3f5ff',7);
