@@ -62,6 +62,12 @@ def cling():                                  # choc dans la glace, ampoules bri
         (rec("catapult_attack1.wav",.25,1.25,1.25,lo=200,fade=.05)*np.linspace(.3,1,int(np.ceil(SR*.8)))[:len(rec("catapult_attack1.wav",.25,1.25,1.25,lo=200,fade=.05))],.1,.6))
 def boing():                                  # la corde lâche (arc), la toile de trampoline renvoie, puis un second rebond plus faible
     return layer(1.5,(rec("archer_attack1.wav",0,None,.6),0,.55),(rec("catapult_die2.wav",.08,.4,.8,hi=900),0,.5),(rec("sound-trampoline.ogg",0,.32,.6,fade=.15),0,1.),(rec("sound-trampoline.ogg",.33,None,.72,fade=.3),.42,.45))
+def chute():                                  # la glace cède, puis le corps racle le conduit de plus en plus vite, l'air siffle, la suie se détache
+    d=2.34; t=T(d); q=t/d; joints=.55+.45*np.sin(2*np.pi*(9*t+5*t*t)); fall=np.clip((d-t)/.04,0,1)*np.minimum(t/.25,1)
+    x=filt(noise(d),[220,1700],"band")*joints*(.35+.65*q)*fall*1.1+filt(noise(d),[500,3800],"band")*q**1.7*fall*.7
+    put(x,rec("falling_rocks.ogg",.4,2.2,1.1,lo=300,hi=4000,fade=.5),.45,.32); put(x,rec("default_ice_dug.ogg",0,None,.85,lo=120),0,.8); put(x,rec("default_break_glass.1.ogg",0,.3,.7,hi=5000),.02,.45)
+    for k,a in enumerate((.64,1.06,1.48,1.90)): put(x,rec("catapult_die2.wav",.08,.32,.95-.05*k,hi=900,fade=.18),a,.45+.08*k)   # il cogne d'une paroi à l'autre, étouffé
+    x*=np.clip((d-T(len(x)/SR)[:len(x)])/.03,0,1); return x/np.abs(x).max()
 def jet(): x=pee()[:int(1.6*SR)]; return x*np.clip((1.6-T(1.6)[:len(x)])/.3,0,1)
 def freeze(): x=grains(1.,240,2500,9000,.008,1.4)*1.3; put(x,grains(.5,60,800,3000,.02,1.),.3,.7); return x
 def needles():                                # toutes les épines d'un bloc : souffle sourd, puis petit tas sec
@@ -70,7 +76,7 @@ def purr(): t=T(2.); return filt(noise(2.),[60,420],"band")*np.maximum(0,np.sin(
 def rocket(): return layer(1.4,(rec("catapult_die1.wav",0,1.,.9),0,.8),(whoosh(1.1,150,3500),0,.8),(rec("falling_rocks.ogg",1.8,2.6),.1,.3))
 def hic2():                                   # hoquet de renne : la voix du hoquet, montée d'une quinte
     y=sf.read("build/v/x_hic.wav")[0]; return np.interp(np.arange(0,len(y),1.45),np.arange(len(y)),y)*1.4
-FX=dict(hic=None,hic2=(hic2,.6),whoosh=(whoosh,.42),crash1=(crash1,.62),crash2=(crash2,.66),crash3=(crash3,.72),bite=(bite,.62),skid=(lambda:np.pad(scrape(),(0,0))+grains(.7,70,1200,4500)*.7,.5),brick=(brick,.42),zip=(zip_,.3),jet=(jet,.3),heart=(heart,.8),cling=(cling,.55),boing=(boing,.7),freeze=(freeze,.5),scrape=(scrape,.4),
+FX=dict(hic=None,hic2=(hic2,.6),whoosh=(whoosh,.42),crash1=(crash1,.62),crash2=(crash2,.66),crash3=(crash3,.72),bite=(bite,.62),skid=(lambda:np.pad(scrape(),(0,0))+grains(.7,70,1200,4500)*.7,.5),brick=(brick,.42),zip=(zip_,.3),jet=(jet,.3),heart=(heart,.8),chute=(chute,.34),cling=(cling,.55),boing=(boing,.7),freeze=(freeze,.5),scrape=(scrape,.4),
   bodyfall=(bodyfall,.62),steps=(steps,.55),thud=(thud,.5),rumble=(rumble,.5),ashfall=(ashfall,.72),purr=(purr,.4),needles=(needles,.55),hiss=(hiss,.30),rocket=(rocket,.5))
 fx,vo=np.zeros(N),np.zeros(N)
 for k,t in TL["sfx"]:

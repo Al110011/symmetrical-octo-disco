@@ -67,6 +67,17 @@ def danger(F):
     for k in range(8): n("timp",F(126.85)+k*Q/4,.12,43,48+k*4)
     roll("harp",at(46)+Q*1.5,(50,54,57,60,62,66,69,72,74),Q/6,44,1.2)                                       # la dominante nous ramène en majeur
     [n("trem",at(b),BAR+.05,x,v) for b,m,v in((42,62,20),(43,63,26)) for x in(m,m+6)]   # dos à la cheminée : presque rien, on doit entendre son coeur
+def chute(a,b):
+    """Dégringolade : gamme chromatique de quatre octaves qui accélère et enfle, accents quand il cogne les parois, roulement de timbales."""
+    N_=44; r=.955; w=np.cumsum([0]+[r**k for k in range(N_)]); T_=a+(b-a)*w/w[-1]
+    for k in range(N_):
+        q=k/(N_-1); t=T_[k]; d=T_[k+1]-t; m=91-k; v=60+30*q
+        n("spic",t,d*1.1,m,v); n("strings",t,d*1.2,m-3,v*.8)                    # deux voix en tierces mineures : ça file vers le grave
+        if k%2==0: n("harp",t,.35,m,v*.8); n("celesta" if m>62 else "pizz",t,.25,m,v*.72)
+        if m<74: n("contra",t,d*1.2,m-24,v*.75)
+    for k in range(int((b-a)/.075)): q=k*.075/(b-a); n("timp",a+k*.075,.1,41 if k%2 else 42,22+44*q**1.6)
+    for x,p,v in((.64,60,60),(1.06,57,65),(1.48,54,70),(1.90,51,75)):            # les quatre balancements du conduit
+        for i,z in(("horn",p),("horn",p+6),("timp",p-12)): n(i,a+x,.16,z,v)
 def score(F,D):
     box,cel=lambda v:("box",1,v),lambda v:("celesta",0,v)
     VOL=((box(84),cel(78),("glock",0,50)),42,48,0,.5,.98)          # chant, harpe, cordes, pizzicati, grelots, legato
@@ -83,7 +94,7 @@ def score(F,D):
     roll("celesta",F(33.65),[74,78,81,86],.09,60,1.)                # ...il se rattrape
     for i,o,v in(("celesta",12,84),("box",12,80),("strings",0,56)): [n(i,at(19),2.2,q+o,v) for q in(67,71,74)]   # ta-daaa
     n("cello",at(19),1.2,43,56)
-    [n("trem",F(35.82),at(23)-F(35.82)-.05,q,40) for q in(62,66,69,72)]   # la chute : cordes tenues, aucun bruit avant le choc
+    chute(F(35.82),F(45.0)-.06)                                     # il tombe : l'orchestre dégringole avec lui, s'arrête net juste avant le choc
     play(SILENT,23,0,4,((box(84),cel(48)),36,38,0,0,.98),2)         # salon : Douce nuit, même pulsation
     danger(F)
     ALL=((box(90),cel(88),("glock",0,56),("flute",0,50)),46,56,62,.65,.95)
