@@ -1,5 +1,5 @@
 """Mixage final : musique (music.py), voix (voices.py) et bruitages."""
-import json, subprocess, mido, numpy as np, soundfile as sf, music
+import json, numpy as np, soundfile as sf, music
 from scipy.signal import butter, sosfilt, fftconvolve
 SR=44100; TL=json.load(open("timeline.json")); D=sum(b-a for a,b in TL["segments"]); N=int(D*SR); rng=np.random.default_rng(1)
 def film(t):                                  # temps de l'histoire → temps du film
@@ -14,12 +14,6 @@ def filt(x,f,k): return sosfilt(butter(2,np.array(f)/(SR/2),k,output="sos"),x)
 def put(x,y,t,g=1.):
     i=int(t*SR); n=min(len(y),len(x)-i)
     if n>0: x[i:i+n]+=y[:n]*g
-def sampled(notes,name,d=2.):                 # percussions d'orchestre échantillonnées : (temps, note, force)
-    m=mido.MidiFile(ticks_per_beat=500); tr=mido.MidiTrack(); m.tracks.append(tr); tr.append(mido.Message("program_change",channel=9,program=48)); last=0
-    for t,k,v in sorted(notes): tr.append(mido.Message("note_on",channel=9,note=k,velocity=v,time=int(t*1000)-last)); last=int(t*1000)
-    tr.append(mido.Message("note_off",channel=9,note=k,time=int(d*1000))); m.save(f"build/{name}.mid")
-    subprocess.run(["fluidsynth","-ni","-q","-R","0","-C","0","-g","1","-r","44100","-T","wav","-F",f"build/{name}.wav",music.SF,f"build/{name}.mid"],check=True); y=sf.read(f"build/{name}.wav")[0].mean(1)[:int(d*SR)]; return y/np.abs(y).max()
-BD=sampled([(0,36,120)],"bd"); TOM=sampled([(0,41,110)],"tom",1.2)
 # --- matières
 def sub(f0,f1,d,k): t=T(d); return np.sin(2*np.pi*np.cumsum(f1+(f0-f1)*np.exp(-t*28))/SR)*np.exp(-t*k)
 def grains(d,n,lo,hi,len_=.02,dec=3.):        # neige, gravats : nuage de petits éclats
@@ -27,29 +21,30 @@ def grains(d,n,lo,hi,len_=.02,dec=3.):        # neige, gravats : nuage de petits
     for _ in range(n):
         a=min(rng.exponential(d/dec),d-.06); L=len_*rng.uniform(.5,2); fc=rng.uniform(lo,hi); g=filt(noise(L+.01),[fc*.7,fc*1.4+300],"band")*np.exp(-T(L+.01)*3/L); put(x,g,a,rng.uniform(.2,1)*np.exp(-a*dec/d*.6))
     return x
-def wood(f,d=.16,k=30):                       # planche, poutre : modes sourds + claquement
-    t=T(d); x=sum(a*np.sin(2*np.pi*f*r*t+rng.uniform(0,6))*np.exp(-t*k*r**.6) for r,a in((1,1),(1.58,.6),(2.41,.4),(3.7,.22))); c=filt(noise(.012),[600,6000],"band")*np.exp(-T(.012)*300); x[:len(c)]+=c*2; return x
-def tumble(d,n,lo,hi):                        # objets qui dégringolent
+# --- chocs : uniquement de vrais enregistrements (sons/CREDITS.md)
+def rec(name,a=0,b=None,speed=1.,lo=None,hi=None,fade=.25):
+    y,s=sf.read(f"sons/{name}",always_2d=True); y=y.mean(1); y=y[int(a*s):int(b*s) if b else None]; k=s*speed/SR
+    if k>1: y=sosfilt(butter(4,min(.95,.9/k),output="sos"),y)
+    y=np.interp(np.arange(0,len(y)-1,k),np.arange(len(y)),y)
+    if lo: y=filt(y,lo,"high")
+    if hi: y=filt(y,hi,"low")
+    n=min(int(fade*SR),len(y)); y[-n:]*=np.linspace(1,0,n)**1.5; y[:60]*=np.linspace(0,1,60); return y/np.abs(y).max()
+def layer(d,*L):
     x=np.zeros(int(d*SR))
-    for i in range(n): put(x,wood(rng.uniform(lo,hi)),min(d-.2,(i/n)**1.35*d*.9+rng.uniform(0,.03)),rng.uniform(.35,1)*(1-i/n*.7))
-    return x
-def bodyfall():                               # un gros bonhomme qui s'étale : fesses, dos, puis la neige
-    x=np.zeros(int(1.5*SR)); put(x,sub(120,46,.5,9),0,1.5); put(x,BD,0,1.1); put(x,filt(noise(.12),[80,900],"band")*np.exp(-T(.12)*32),0,3.2)
-    put(x,sub(95,52,.4,12),.13,.9); put(x,TOM,.13,.5); put(x,filt(noise(.1),[120,1400],"band")*np.exp(-T(.1)*40),.13,2.)
-    put(x,grains(.7,60,1200,4200),.02,.55); put(x,wood(150,.3,16),.01,.5); put(x,tumble(.7,7,260,620),.3,.22); return np.tanh(x*1.1)
-def crash():                                  # traîneau dans la toiture : choc, bois qui casse, tuiles
-    x=np.zeros(int(2.*SR)); put(x,sub(140,40,.7,6),0,1.4); put(x,BD,0,1.2); put(x,filt(noise(.35),[60,2600],"band")*np.exp(-T(.35)*13),0,2.8)
-    put(x,tumble(.45,12,170,700),0,.8); put(x,tumble(1.3,20,420,1500),.18,.38); put(x,grains(1.3,150,900,6000,.02),.04,.5); return np.tanh(x*1.1)
-def rumble():                                 # il dévale le conduit en cognant partout
-    x=np.zeros(int(.95*SR)); put(x,filt(noise(.95),[50,420],"band")*np.linspace(.3,1,len(T(.95))),0,1.1)
-    for a in(0,.13,.24,.36,.45,.56,.64,.73): put(x,wood(rng.uniform(100,190),.2,20),a,.7); put(x,sub(90,60,.16,24),a,.8)
-    return x
-def ashfall():                                # BOUM étouffé dans les cendres + souffle de fumée
-    x=np.zeros(int(2.6*SR)); put(x,sub(105,34,1.1,4.2),0,1.9); put(x,BD,0,1.5); put(x,TOM,.02,.7); put(x,filt(noise(.3),[50,700],"band")*np.exp(-T(.3)*14),0,3.4)
-    t=T(2.4); put(x,filt(noise(2.4),[180,1900],"band")*np.minimum(t/.12,1)*np.exp(-t*1.9),.06,1.15); put(x,tumble(1.,10,200,650),.2,.35); put(x,grains(1.6,70,700,3000),.2,.3); return np.tanh(x*1.1)
-def brick(): x=np.zeros(int(.9*SR)); put(x,wood(330,.2,24),0,1.3); put(x,sub(170,90,.15,24),0,.8); put(x,wood(520,.14),.27,.4); put(x,wood(470,.14),.43,.22); return x
+    for y,t,g in L: put(x,y,t,g)
+    return x/np.abs(x).max()
+def crash1(): return layer(1.5,(rec("catapult_die1.wav"),0,.8),(rec("magic_building_fall1.wav",0,1.5,1.05,fade=.8),0,1.),(rec("falling_rocks.ogg",1.9,2.7),.35,.35))      # la cheminée vole en briques
+def crash2(): return layer(1.5,(rec("tech_building_fall3.wav",0,1.6,.95,fade=.9),0,1.),(rec("catapult_die2.wav",.06),0,.7),(rec("falling_rocks.ogg",.9,2.),.4,.3))              # le toit s'enfonce
+def crash3(): return layer(2.2,(rec("tech_building_fall1.wav",0,1.8,.85,hi=3200,fade=1.2),0,1.),(rec("magic_building_fall7.wav",0,1.9,1.,fade=1.),.03,.55),(rec("falling_rocks.ogg",.3,2.6,1.15,lo=500),.3,.22))   # à plat dans la neige, puis glissade
+def bodyfall(): return layer(.9,(rec("catapult_die2.wav",.08,.7,.72,hi=1500),0,1.),(rec("magic_building_fall7.wav",0,.45,.9,hi=1100,fade=.35),.05,.8),(rec("falling_rocks.ogg",1.2,1.7,1.2,lo=700),.18,.13))
+def thud(): return layer(.6,(rec("catapult_die2.wav",.08,.6,.65,hi=900),0,1.))
+def rumble(): return layer(.95,(rec("falling_rocks.ogg",1.3,2.3,.85,hi=1800),0,.8),*[(rec("catapult_die2.wav",.08,.35,.8+.1*k,hi=1400,fade=.2),a,.8) for k,a in enumerate((.02,.24,.45,.64))])
+def ashfall(): return layer(2.6,(rec("tech_building_fall1.wav",0,2.2,.7,hi=1300,fade=1.5),0,1.),(rec("catapult_die1.wav",0,.9,.7,hi=2200),0,.7),(rec("falling_rocks.ogg",.2,2.4,1.,lo=300,hi=4500,fade=1.2),.25,.22))
+def brick(): return layer(.7,(rec("catapult_die1.wav",0,.3,1.35,lo=250),0,1.),(rec("falling_rocks.ogg",2.15,2.6,1.2),.18,.4))
+def bite():                                   # fente du serpent (0,38 s d'élan) puis mâchoire : grognement, crocs, lame qui tinte
+    return layer(1.3,(rec("snake_attack2.wav",0,.85),0,.75),(rec("wyvern_phys.ogg",0,None,1.12),.30,1.),(rec("wyvern_hit.ogg",0,None,.8,hi=2500),.36,.45),(rec("guard_attack4.wav",.283,None,1.,lo=4200,fade=.2),.385,.30))
 def whoosh(d=.7,lo=250,hi=2600): t=T(d); e=np.sin(np.pi*t/d)**2; return filt(noise(d),[lo,hi],"band")*e*1.6
-def hiss(): t=T(1.); return filt(noise(1.),[3500,10500],"band")*np.minimum(t/.12,1)*np.clip((1-t)/.35,0,1)
+def hiss(): return rec("snake_attack4.wav")
 def scrape(): t=T(.7); return filt(noise(.7),[250,2200],"band")*(.55+.45*np.sin(2*np.pi*17*t))*np.sin(np.pi*t/.7)*1.4
 def steps():
     x=np.zeros(int(.9*SR))
@@ -59,18 +54,17 @@ def zip_(): t=T(.28); return filt(noise(.28),[1500,7000],"band")*(.4+.6*np.sign(
 def pee():
     d=3.05; t=T(d); x=filt(noise(d),[1500,6500],"band")*(.5+.2*np.sin(2*np.pi*1.3*t)+.15*np.sin(2*np.pi*13*t))+grains(d,260,1500,5000,.012,.5)*.6; return x*np.minimum(t/.25,1)
 def freeze(): x=grains(1.,240,2500,9000,.008,1.4)*1.3; put(x,grains(.5,60,800,3000,.02,1.),.3,.7); return x
-def snap(): x=np.zeros(int(.3*SR)); put(x,wood(700,.1,50),0,1.); put(x,filt(noise(.05),1500,"high")*np.exp(-T(.05)*90),0,1.6); return x
 def purr(): t=T(2.); return filt(noise(2.),[60,420],"band")*np.maximum(0,np.sin(2*np.pi*24*t))*(.5+.5*np.sin(2*np.pi*.9*t-1.5))*np.clip((2-t)/.3,0,1)*4
-def rocket(): x=np.zeros(int(1.6*SR)); put(x,sub(120,45,.6,7),0,1.3); put(x,BD,0,.8); put(x,whoosh(1.2,150,3500),0,1.6); put(x,tumble(.6,8,250,800),.1,.3); return x
+def rocket(): return layer(1.4,(rec("catapult_die1.wav",0,1.,.9),0,.8),(whoosh(1.1,150,3500),0,.8),(rec("falling_rocks.ogg",1.8,2.6),.1,.3))
 def hic2():                                   # hoquet de renne : la voix du hoquet, montée d'une quinte
     y=sf.read("build/v/x_hic.wav")[0]; return np.interp(np.arange(0,len(y),1.45),np.arange(len(y)),y)*1.4
-def thud(): x=np.zeros(int(.8*SR)); put(x,sub(110,50,.4,11),0,1.2); put(x,BD,0,.7); put(x,filt(noise(.12),[90,900],"band")*np.exp(-T(.12)*32),0,2.2); return x
-FX=dict(hic=None,hic2=(hic2,.6),whoosh=(whoosh,.42),crash=(crash,.62),skid=(lambda:np.pad(scrape(),(0,0))+grains(.7,70,1200,4500)*.7,.5),brick=(brick,.45),zip=(zip_,.3),pee=(pee,.26),freeze=(freeze,.5),snap=(snap,.42),scrape=(scrape,.4),
-  bodyfall=(bodyfall,.75),steps=(steps,.55),thud=(thud,.6),rumble=(rumble,.55),ashfall=(ashfall,.85),purr=(purr,.4),hiss=(hiss,.32),rocket=(rocket,.55))
+FX=dict(hic=None,hic2=(hic2,.6),whoosh=(whoosh,.42),crash1=(crash1,.62),crash2=(crash2,.66),crash3=(crash3,.72),bite=(bite,.62),skid=(lambda:np.pad(scrape(),(0,0))+grains(.7,70,1200,4500)*.7,.5),brick=(brick,.42),zip=(zip_,.3),pee=(pee,.26),freeze=(freeze,.5),scrape=(scrape,.4),
+  bodyfall=(bodyfall,.62),steps=(steps,.55),thud=(thud,.5),rumble=(rumble,.5),ashfall=(ashfall,.72),purr=(purr,.4),hiss=(hiss,.30),rocket=(rocket,.5))
 fx,vo=np.zeros(N),np.zeros(N)
 for k,t in TL["sfx"]:
-    if FX[k]: put(fx,FX[k][0](),film(t),FX[k][1])
+    if FX[k]: put(fx,FX[k][0](),film(t)-(.38 if k=="bite" else 0),FX[k][1])
 for k,t in TL["voices"]: put(vo,sf.read(f"build/v/{k}.wav")[0],film(t),{"x_ouf":2.2,"x_ouille":1.7,"x_hic":1.35,"x_kof":.7,"x_grunt":.8,"x_wo":.9}.get(k,1.6))
+fx*=1.4
 mus,J=music.render(film,D,"build")
 gr=np.zeros(N)                                # grelots
 for t,g in J:

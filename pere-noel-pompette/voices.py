@@ -48,8 +48,6 @@ def slur(y,rng,k,end):                     # k : degré d'ivresse ; la langue tr
     return pw.synthesize(f2.copy(order="C"),warp_sp(sp,.90).copy(order="C"),ap.copy(order="C"),SR)
 # morceaux : (texte prononcé, texte attendu, ivresse 0..1, vitesse, note finale, silence après)
 L={"bien":[("Aaaah !","ah",.35,1.,.9,.10),("Cha fait du bien !","ça fait du bien",.8,1.05,1.,0)],
- "minou":[("Oh ! Mais qu'il est mignon,","oh mais qu'il est mignon",0,1.1,1,.05),("le petit minou !","le petit minou",.85,1.0,1.15,0)],
- "pasminou":[("Mais...","mais",.8,1.0,1.1,.22),("C'est pas un minou, ça !","c'est pas un minou ça",0,1.15,1,0)],
  "j1":[("Joyeux...","joyeux",0,1.0,1,.16),("Jonoyeux...","jonoyeux",.9,1.0,1.1,0)],
  "j2":[("Noyeux...","noyeux",.7,1.0,1.1,.05),("Joël !","joël",.3,.95,.95,0)],
  "j3":[("Oh, et puis zut !","oh et puis zut",0,1.15,1,.12),("Joyeuses Pâques !","joyeuses pâques",.6,.95,1.1,0)]}
@@ -76,7 +74,7 @@ if not ONLY or "ho" in ONLY:
   for d,c in((.34,[128,150,112]),(.34,[122,142,104]),(.34,[116,135,98]),(.85,[128,165,150,118,92,80])): parts+=[one(d,c),np.zeros(int(.045*SR))]
   save("ho",np.concatenate(parts)); print("ho",meta["ho"],text(sf.read(f"{OUT}/ho.wav")[0]))
 # petits bruits de bouche, même voix
-for k,t,sp,c in(("x_hic","Hic !",1.25,[105,150,250]),("x_grunt","Mmmmh !",.7,[95,130,120,90]),("x_ouille","Aïe aïe aïe !",.95,[190,230,150,100]),("x_ouf","Ouf !",1.1,[150,110,80]),("x_wo","Oh oh oh oh oh !",1.0,None),("x_kof","Keuf, keuf, keuf, keuf !",1.0,[110,95,90])):
+for k,t,sp,c in(("x_hic","Hic !",1.25,[105,150,250]),("x_grunt","Mmmmh !",.7,[95,130,120,90]),("x_ouille","Aïe aïe aïe !",.95,[190,230,150,100]),("x_ouf","Ouf !",1.1,[150,110,80]),("x_wo","Oh oh oh oh oh !",1.0,None),("x_ooh","Oooooh !",.75,[120,165,190,150,120]),("x_euh","Euuuh...",.75,[105,100,120,150]),("x_kof","Keuf, keuf, keuf, keuf !",1.0,[110,95,90])):
     if ONLY and k not in ONLY: continue
     y=min((say(t,sp) for _ in range(3)),key=len); y=save(k,drunk(y,rng,1.6,1.1,.92,.08,.1,c),.14); print(k,meta[k],text(y))
 json.dump(meta,open(f"{OUT}/meta.json","w"))

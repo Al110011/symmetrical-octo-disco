@@ -72,8 +72,8 @@ function s3in(t){roofset(t);
 
 // ---------- salon
 const FX=330,FL=900,BX=1130;
-const sx4=t=>kf(t,[[45,FX],[46.3,500],[47.1,520],[49.3,905],[57.6,905],[58.7,560,'o'],[59.6,1500],[60.25,1560],[61.15,FX,'i']]);
-const nx4=t=>kf(t,[[57.6,1060],[58.6,690,'o'],[58.9,720],[59.9,1370],[60.6,1500],[61.45,420,'i'],[61.7,470,'o']]);
+const sx4=t=>kf(t,[[45,FX],[46.3,500],[47.1,520],[49.3,905],[57.6,905],[58.7,560,'o'],[59.6,1500],[60.25,1590],[60.64,1570],[61.15,FX,'i']]);
+const nx4=t=>kf(t,[[57.6,1060],[58.6,690,'o'],[58.9,720],[59.9,1300],[60.6,1410],[61.45,420,'i'],[61.7,470,'o']]);
 function room(t){c.fillStyle='#7b3f58';c.fillRect(-300,-300,W+600,H+600);for(let i=-3;i<24;i++){c.fillStyle='#864863';c.fillRect(i*96,-300,48,1300)}
   c.fillStyle='#5b3040';c.fillRect(-300,740,W+600,170);for(let i=-2;i<14;i++)rr(i*160+10,762,140,120,6,'#6b3a4b',5,'#472433');
   c.fillStyle=lg(0,FL-20,0,H,'#a9683f','#74402a');c.fillRect(-300,FL-20,W+600,500);line([[-300,FL-20],[W+300,FL-20]],8,O);
@@ -113,7 +113,7 @@ function s4(t){const z=seg(t,54.5,55.1)*(1-seg(t,57.5,57.7)),sh=(t>61.45?Math.ex
   if(coil){for(const[dx,dy,w]of[[-50,0,44],[52,4,44],[0,-26,52]])snakeBody([...Array(15)].map((_,i)=>{const a=PI+i/14*PI;return[BX+dx+cos(a)*w*1.5,846+dy+sin(a)*w]}),54,54)}
   G(()=>{P(()=>{c.moveTo(-190,-90);c.lineTo(190,-90);c.quadraticCurveTo(180,20,130,24);c.lineTo(-130,24);c.quadraticCurveTo(-180,20,-190,-90)},'#d9a25c',7);c.save();c.clip();for(let r=0;r<5;r++)for(let i=-9;i<10;i++)rr(i*44+(r%2)*22-20,-84+r*24,38,16,7,'#c0853f',0);c.restore();rr(-202,-108,404,32,16,'#e8b874',7);rr(-62,-62,124,52,8,'#fff');c.font='38px Lilita';c.textAlign='center';c.fillStyle=O;c.fillText('KIKI',0,-22)},BX,FL+26);
   if(!inF)S();
-  if(run){const X=nx4(t),dv=nx4(t+.06)-nx4(t-.06),dir=t>61?-1:(clamp(dv/14,-1,1)||-1),D=Math.abs(dir)<.25?(t<59.2?1:-1)*.25:dir,sn=[58.6,60.6].reduce((a,q)=>a+(t>q-.35&&t<q?sin((t-q+.35)/.35*PI*.5):0),0);const HYr=lerp(560,810,seg(t,57.6,58))-sn*170-(t>60.3&&t<60.7?90:0);
+  if(run){const X=nx4(t),dir=t<58.95?lerp(-1,1,seg(t,58.72,58.95)):lerp(1,-1,seg(t,60.68,60.9)),D=(dir<0?-1:1)*Math.max(.35,Math.abs(dir)),sn=[58.6,60.6].reduce((a,q)=>a+(t>q-.35&&t<q?sin((t-q+.35)/.35*PI*.5):0),0);const HYr=lerp(560,810,seg(t,57.6,58))-sn*170-(t>60.3&&t<60.7?90:0);
     const pts=[...Array(34)].map((_,i)=>{const q=i/33;return[X-D*(1-q)*520,lerp(FL+62+sin(q*17-t*24)*24,HYr+8,Math.pow(q,5))]});snakeBody(pts,16,48);
     snakeHead(t,0,0,0,{sc:.01});G(()=>snakeHead(t,0,0,0,{angry:t<61.45,open:sn,hat:t>60.6,wink:0}),X,HYr,0,(D<0?-1:1)*1.05,1.05);if(t>61.45)stars(t,X,HYr-80)}
   ash(t,44.6,FX+40,FL-20,{h:560,w:120,n:60,len:1,life:2.9,wind:260,a:.85});puff(t,61.05,FX,FL-20,'#3b3145',.75);
@@ -121,10 +121,8 @@ function s4(t){const z=seg(t,54.5,55.1)*(1-seg(t,57.5,57.7)),sh=(t>61.45?Math.ex
   if(t>49.8&&t<52.6)for(let i=0;i<4;i++){const q=((t-49.8)*.7+i/4)%1;G(()=>P(()=>{c.moveTo(0,12);c.bezierCurveTo(-34,-14,-14,-36,0,-16);c.bezierCurveTo(14,-36,34,-14,0,12)},'#ff5a7a',5),BX-60+sin(q*7+i)*40,740-q*230,0,.7+q*.5)}
   if(z>0){c.globalAlpha=z*.35;c.fillStyle=rg(zx,zy,240,760,'rgba(20,0,40,0)','#14001f');c.fillRect(-300,-300,2600,1700);c.globalAlpha=1}
   c.restore();
-  bubble(t,'minou','Oh ! Mais qu\'il est mignon,\nle petit minou !',900,250,x+40,y-370);
-  bubble(t,'pasminou','Mais... c\'est pas\nun minou, ça !',430,190,690,350,{fs:66,end:57.5});
   if(t>53.65&&t<54.5)boom(t,53.65,'SSSSS...',1400,330,.8,'#c8f58a',.85,'#2c6b2c');
-  boom(t,58.6,'CLAC !',560,520,.8);boom(t,60.6,'CLAC !',1330,470,.8);boom(t,61.45,'BONG !',720,480,1);hicFx(t,x+140,y-430)}
+  boom(t,58.6,'GNAP !',900,430,.8);boom(t,60.6,'GNAP !',1330,470,.8);boom(t,61.45,'BONG !',720,480,1);hicFx(t,x+140,y-430)}
 
 function s5(t){roofset(t);const CX=1420,off=t>64.2?E.i(clamp((t-64.2)/1.2)):0,fl=clamp((t-62.4)/1.2);
   const X=300+off*2100,Y=RY+4-off*900+(t>63.6?0:0),land=t>63.6?Math.exp(-(t-63.6)*7)*sin((t-63.6)*24)*16:0;
@@ -157,7 +155,7 @@ function s7(t){const sh=Math.exp(-(t-75)*4);c.save();c.translate(sin(t*70)*26*sh
   // N et J échangent leur place
   const T='NOYEUX JOËL !',sw=seg(t,76.7,77.35),A=0,B=7;
   titleTxt(T,960,290,230,t,{t0:75.25,dx:(i,X,w)=>{const off=w.slice(0,B).reduce((a,b)=>a+b)+w[B]/2-w[0]/2;return i==A?off*sw:i==B?-off*sw:0},dy:i=>i==A?-sin(sw*PI)*190:i==B?sin(sw*PI)*190:0});
-  snow(t,120);const a=seg(t,77.1,77.5,'back');if(a>0)G(()=>{c.font='46px Lilita';c.textAlign='center';const s='L\'abus de vin chaud est dangereux pour les toitures.';c.fillStyle=O;c.fillText(s,0,0)},880,1022,0,a);}
+  snow(t,120);}
 
 // ---------- pause pipi : vu de dos, le jet gèle en guirlande dorée
 const twinkle=(t,i)=>.45+.55*Math.max(0,sin(t*5+i*2.1));
