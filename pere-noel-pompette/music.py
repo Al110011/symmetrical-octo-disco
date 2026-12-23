@@ -90,13 +90,13 @@ def score(F,D):
     roll("celesta",F(62.75),[74,79,83,86,91,95],.05,64); n("bells",at(48),2.5,67,62)
     play(WISH,48,0,8,ALL)                                           # il est dans son traîneau, l'arc s'allume : Noël repart, orchestre entier
     for b in range(1,8): [n("choir",at(48+b),BAR,m,46) for m in voicing(WISH[1][b].split(":")[0],60)]
-    for q in(62,66,69,72): n("strings",at(56),1.5*BAR,q,32)         # tout se tait : le renne sobre va parler
+    for q in(62,66,69,72): n("strings",at(56),2.5*BAR,q,32)         # tout se tait : le renne sobre va parler
     [n(i,F(73.6)+k*.09,1.2,m,v) for i,v in(("celesta",74),("glock",50)) for k,m in enumerate((79,83,86))]
     for k in range(12): n("strings",F(140.1)+k*.1,.12,62+k,34+k*3.4); n("trem",F(140.1)+k*.1,.12,50+k,30+k*3)   # la catastrophe approche
     [n("trem",F(141.4),.75,x,44) for x in(74,80)]                   # l'élastique se tend
     roll("harp",F(142.25),range(91,50,-3),.05,66,.9)
     # accord final, en ralentissant
-    t=at(61)
+    t=at(62)
     for m,l,c in((D5,.5,"G"),(D5,.5,None),(E5,1,"Am"),(A5,1.1,None),(Fs5,1.3,"D7")):
         for i,v in(("celesta",88),("glock",54),("strings",58)): n(i,t,l*.42+.3,m,v)
         if c: [n("strings",t,1.2,x,54) for x in voicing(c,55)]; n("cello",t,1.2,bass(c),60); roll("harp",t,voicing(c,55),.05,56)

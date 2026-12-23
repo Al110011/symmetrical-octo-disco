@@ -36,7 +36,7 @@ function sleigh(t,p={}){
   if(p.santa)p.santa();
   P(()=>{c.moveTo(-176,-164);c.bezierCurveTo(-140,-150,-150,-116,-96,-112);c.lineTo(60,-112);c.quadraticCurveTo(104,-116,112,-158);c.quadraticCurveTo(160,-150,146,-94);c.quadraticCurveTo(134,-46,80,-46);c.lineTo(-104,-46);c.quadraticCurveTo(-180,-50,-176,-164)},lg(0,-160,0,-40,'#ef3f4c','#a5142b'));
   P(()=>{c.moveTo(-150,-128);c.quadraticCurveTo(-140,-66,-90,-64);c.lineTo(76,-64);c.quadraticCurveTo(122,-66,130,-124)},null,6,'#ffc93c');
-  c.font='30px Lilita';c.textAlign='center';c.fillStyle='#ffc93c';c.fillText('PÈRE NOËL',-8,-76)}
+  c.font='30px Lilita';c.textAlign='center';c.fillStyle='#ffc93c';G(()=>c.fillText('PÈRE NOËL',0,0),-8,-76,0,p.mir?-1:1,1)}
 function gift(x,y,s,a,b,r=0){G(()=>{rr(-s/2,-s/2,s,s,5,a);c.fillStyle=b;c.fillRect(-5,-s/2+3,10,s-6);c.fillRect(-s/2+3,-5,s-6,10);el(-9,-s/2-7,10,6,b,4,.5);el(9,-s/2-7,10,6,b,4,-.5)},x,y,r)}
 
 // attelage complet : renne i devant, câble qui ondule
