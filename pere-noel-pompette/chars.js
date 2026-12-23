@@ -67,10 +67,12 @@ function santaHead(t,p){const so=p.soot,sk=so?'#cb9a86':'#f7bfae',sk2=so?'#a9766
 // origine aux pieds, regarde à droite
 function santa(t,p){const j=p.hic||0;if(!p.noLegs)legs(p);
   G(()=>{c.translate(0,-j*16);const lh=p.lh||[-120,-130],rh=p.rh||[120,-130];
-    sleeve([-62,-126],[lh[0],lh[1]+85],p.lb??14,p);coat(p);
+    const La=()=>sleeve([-64,-128],[lh[0],lh[1]+85],p.lb??14,p),Ra=()=>sleeve([66,-128],[rh[0],rh[1]+85],p.rb??-14,p),
+      cap=x=>el(x,-127,24,22,p.soot?'#b22a33':RED,0),lo=p.front||(rh[1]+85>-40&&rh[0]<100);   // cap : fond l'épaule dans le manteau
+    if(!p.front)La();if(!lo)Ra();coat(p);
     G(()=>santaHead(t,{...p,swing:(p.swing||0)+sin(t*3)*.35+j}),4,-206,(p.head||0)+sin(t*2.3)*.07-j*.15);
     if(p.mug)G(()=>mug(t),rh[0]+22,rh[1]+62,sin(t*2.7)*.3);
-    sleeve([64,-126],[rh[0],rh[1]+85],p.rb??-14,p)},0,-85+(p.crouch||0),p.lean||0)}
+    if(p.front){La();cap(-60)}if(lo){Ra();cap(62)}},0,-85+(p.crouch||0),p.lean||0)}
 function santaBack(t,p={}){const j=p.hic||0;legs({lf:[-44,0],rf:[44,0]},1);
   G(()=>{c.translate(0,-j*14);for(const s of[-1,1]){curve([s*62,-128],[s*156,-46],[s*50,-20],52,RED2,6);c.save();c.translate(-4,-5);curve([s*62,-128],[s*156,-46],[s*50,-20],38,RED,0);c.restore()}
     coat({},1);

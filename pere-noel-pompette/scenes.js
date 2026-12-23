@@ -43,36 +43,37 @@ function s2(t){const x=X2(t),y=Y2(t),cam=x-560+140*sin(t*.5),cy=clamp((y-600)*.3
 const RY=820;
 function roofset(t,cx){sky(t,{moon:[330,230,110]});cloud(900,240,1.1,.6);cloud(1650,380,.9,.6);hill(1500,900,'#9aa0dc',1);}
 // il titube, rate l'escalade, tangue sur le rebord et bascule dedans
-const BM=37.65; // impact dans les cendres
-function s3(t){const sk=t>BM?Math.exp(-(t-BM)*5):0;c.save();c.translate(sin(t*75)*20*sk,cos(t*66)*24*sk);const q=seg(t,32.3,33)*(1-seg(t,37.15,37.45)),v=seg(t,36.3,36.48)*(1-seg(t,37.15,37.45)),z=lerp(1+.55*q+.12*seg(t,34.9,36.1)*q,2.7,v);c.translate(W/2,H/2);c.scale(z,z);c.translate(-lerp(lerp(W/2,1370,q),1402,v),-lerp(lerp(H/2,470,q),432,v));s3in(t);c.restore()}
+const BM=36.85; // impact dans les cendres
+function s3(t){const sk=t>BM?Math.exp(-(t-BM)*5):0;c.save();c.translate(sin(t*75)*20*sk,cos(t*66)*24*sk);const q=(.7*seg(t,27.95,28.9)+.3*seg(t,31.5,33))*(1-seg(t,36.35,36.65)),v=seg(t,35.5,35.68)*(1-seg(t,36.35,36.65)),z=lerp(1+.55*q+.12*seg(t,34.1,35.3)*q,2.7,v);c.translate(W/2,H/2);c.scale(z,z);c.translate(-lerp(lerp(W/2,1370,q),1402,v),-lerp(lerp(H/2,470,q),432,v));s3in(t);c.restore()}
 function s3in(t){roofset(t);
   const h=hicJ(t),CX=1400,TOP=594,B=150*.85,up=RY-B,e=0;
   G(()=>team(t,{amp:.12,pos:i=>[330+i*245,0,sin(t*1.6+i*2)*.04],deer:[0,1,2].map(i=>({gal:0,look:t<39?.95:0,blink:t>39.35&&t<39.55,eye:t>BM-.1&&t<BM+1.4?'wide':['spiral','closed','drunk'][i]}))}),110,RY+4,0,.46);
   let x=kf(t,[[26,560],[26.8,930],[27.1,885],[27.65,1200]]),y=up,rot=0,p={eye:'drunk',mouth:h*.7,hic:h,lean:sin(t*3.1)*.3,lh:[-135,-170+sin(t*4.2)*70],rh:[135,-170-sin(t*4.2)*70]};
   if(t<27.7)Object.assign(p,walk(t*9,58));
-  else if(t<29.3){ // il s'agrippe, pédale dans le vide, glisse
-    const k=seg(t,27.72,28)*(1-E.i(clamp((t-28.65)/.62)));x=1222;y=up-150*k-(t>28&&t<28.65?Math.abs(sin(t*13))*16:0);p.lean=.1;p.eye=t>28.65?'wide':'closed';p.lh=[60,-300+sin(t*13)*8];p.rh=[122,-300-sin(t*13)*8];p.lb=30;p.mouth=.45;p.lf=[-30+sin(t*26)*34,14-cos(t*26)*22];p.rf=[44-sin(t*26)*34,14+cos(t*26)*22]}
-  else if(t<30.1){const k=1-seg(t,29.7,30.05);x=1190-40*k;rot=-1.0*k;y=up+44*k;p.lean=0;p.eye=k>.5?'spiral':'drunk';p.lf=[-34+50*k,-10*k];p.rf=[70,-20*k];p.lh=[-120,-90];p.rh=[120,-90]}
-  else if(t<30.95){ // élan
-    x=kf(t,[[30.1,1190],[30.4,1040],[30.95,1200,'i']]);Object.assign(p,walk(t*17,64,44));p.lean=t>30.4?.3:-.1;p.eye='wide'}
-  else if(t<31.4){const k=(t-30.95)/.45;x=lerp(1200,CX-10,k);y=lerp(up,515,k)-sin(k*PI)*190;rot=1.4*k;p.lean=0;p.eye='wide';p.mouth=.8;p.lh=[-90,-310];p.rh=[90,-310]}
-  else if(t<32.3){ // à plat ventre en travers, il se hisse
-    const k=seg(t,31.85,32.3);x=CX-10+10*k+sin(t*9)*8*(1-k);y=lerp(515,TOP+4-B,k);rot=(1.4+sin(t*9)*.09)*(1-k);p.lean=0;p.eye='closed';p.mouth=.35;p.lf=[-34+sin(t*20)*40*(1-k),-cos(t*20)*14*(1-k)];p.rf=[38-sin(t*20)*40*(1-k),0];p.lh=[-120,-250];p.rh=[120,-250]}
+  else if(t<31.5){ // il se hisse à la force des bras, pose un pied, dérape, le repose, se redresse
+    const fy=kf(t,[[27.65,820],[27.98,820],[28.35,752,'o'],[28.5,776],[28.88,694,'o'],[29,708],[29.5,640],[29.98,636],[30.14,694],[30.36,694],[30.7,640],[31.22,598],[31.5,598]]);
+    x=kf(t,[[27.65,1200],[28,1206],[28.9,1238],[29.5,1350],[30.7,1350],[31.22,CX],[31.5,CX]]);y=fy-B;
+    const g=seg(t,27.68,27.94),w=seg(t,28.88,29.4),o=seg(t,31,31.4),L=q=>(q-x)/.85,hy=(588-fy)/.85,foot=(598-fy)/.85,f1=seg(t,29.52,29.8)*(1-seg(t,29.96,30.14)),sl=seg(t,29.93,30.1)*(1-seg(t,30.14,30.36)),f2=seg(t,30.38,30.66),st=seg(t,30.7,31.2),ped=(1-seg(t,29.4,29.6))*g,k=t*24;
+    p.lh=[lerp(lerp(-135,L(lerp(1284,1268,w)),g),-150+cos((t+.8)*16)*36,o),lerp(lerp(-170,hy,g),-205+sin((t+.8)*16)*110,o)];
+    p.rh=[lerp(lerp(135,L(lerp(1322,1434,w)-48*Math.max(f1,f2)),g),150-cos((t+.8)*16+1)*36,o),lerp(lerp(-170,hy,g),-205+cos((t+.8)*16)*110,o)];
+    p.front=t>28.9&&t<31.12;p.lb=lerp(14,-16,w)*(1-o)+14*o;p.rb=lerp(-14,16,w)*(1-o)-14*o;
+    const on=Math.max(f1,f2);p.lf=[-34+sin(k)*34*ped-10*sl,-cos(k)*20*ped-Math.max(0,sin(st*PI))*30];
+    p.rf=[lerp(lerp(38-sin(k)*34*ped,146,on),38,st)+sl*62,lerp(cos(k)*20*ped,foot,on)*(1-st)-sin(st*PI)*8+sl*-62];
+    p.lean=.1*g*(1-w)-.2*on*(1-st)-.12*sl;p.eye=sl>.15||t>31.25?'wide':t<29.5?'closed':'drunk';p.mouth=sl>.15?.9:t<29.5?.35:.25}
   else{ // debout sur la glace : ça part en avant, ça part en arrière, ça tient... et il tombe tout droit
-    const act=seg(t,32.55,32.7)*(1-seg(t,34.6,34.85)),sl=kf(t,[[32.3,0],[32.55,0],[33.05,92,'o'],[33.7,76],[34.2,-86],[34.6,22],[34.85,0]]),fw=seg(t,32.55,32.85)*(1-seg(t,33.65,33.95)),bw=seg(t,33.85,34.05)*(1-seg(t,34.35,34.65)),cal=seg(t,34.65,34.9),ph=t*27,d=Math.max(0,t-36.62);
+    const act=seg(t,31.75,31.9)*(1-seg(t,33.8,34.05)),sl=kf(t,[[31.5,0],[31.75,0],[32.25,92,'o'],[32.9,76],[33.4,-86],[33.8,22],[34.05,0]]),fw=seg(t,31.75,32.05)*(1-seg(t,32.85,33.15)),bw=seg(t,33.05,33.25)*(1-seg(t,33.55,33.85)),cal=seg(t,33.85,34.1),ph=t*27,d=Math.max(0,t-35.82);
     rot=-.2*fw+.17*bw;x=CX+sl+B*sin(rot);y=TOP+4-B*cos(rot)+1150*d*d;p.lean=-.16*fw+.14*bw;
-    p.eye=t>36.16?'wide':cal>.5?'happy':'wide';p.big=t>36.36?.35*seg(t,36.36,36.5)+.75*seg(t,36.5,37,'l')+.03*sin(t*60):0;p.mouth=t>36.16?lerp(.3,1,seg(t,36.3,36.6)):cal>.5?.5:.75;if(t>34.9&&t<36.16)p.head=-.1*cal;
+    p.eye=t>35.36?'wide':cal>.5?'happy':'wide';p.big=t>35.56?.35*seg(t,35.56,35.7)+.75*seg(t,35.7,36.2,'l')+.03*sin(t*60):0;p.mouth=t>35.36?lerp(.3,1,seg(t,35.5,35.8)):cal>.5?.5:.75;if(t>34.1&&t<35.36)p.head=-.1*cal;
     p.lf=[-34+sin(ph)*58*act+46*fw-40*bw,-Math.max(0,cos(ph))*30*act];p.rf=[38-sin(ph)*58*act+62*fw-46*bw,-Math.max(0,-cos(ph))*30*act];
-    const up2=seg(t,36.62,36.85);p.lh=[lerp(lerp(-150+cos(t*16)*36,-165,cal),-138,up2),lerp(lerp(-205+sin(t*16)*110,-255,cal),-335,up2)];p.rh=[lerp(lerp(150-cos(t*16+1)*36,165,cal),138,up2),lerp(lerp(-205+cos(t*16)*110,-255,cal),-335,up2)]}
+    const up2=seg(t,35.82,36.05);p.lh=[lerp(lerp(-150+cos(t*16)*36,-165,cal),-138,up2),lerp(lerp(-205+sin(t*16)*110,-255,cal),-335,up2)];p.rh=[lerp(lerp(150-cos(t*16+1)*36,165,cal),138,up2),lerp(lerp(-205+cos(t*16)*110,-255,cal),-335,up2)]}
   hicFx(t,CX+215,TOP-300,'hic',.42);
-  const S=()=>G(()=>santa(t,p),x-B*sin(rot),y+B*cos(rot),rot,.85),inside=t>36.62;
-  if(inside&&t<37.3){c.save();c.beginPath();c.rect(-300,-900,2600,900+TOP);c.rect(CX-105,TOP,210,400);c.clip();S();c.restore()}
-  chimney(CX,RY+10,230,210+(t>37.2&&t<BM?Math.abs(sin(t*30))*6:t>BM&&t<BM+.7?sin(t*60)*9*(BM+.7-t):0),{snow:t<31.35});house(-500,RY,3000,'#d9a5b5',14,t);goldIce(t,60,1180,RY+204,()=>.75,1);
-  if(t>31.4){rr(CX-134,TOP-24,268,15,7,'#c9f1ff',5,'#5f9cc4');for(let i=0;i<7;i++){const X=CX-118+i*39,L=16+rnd(i+5)*24;poly([[X-8,TOP-10],[X+8,TOP-10],[X,TOP-10+L]],'#c9f1ff',4,'#5f9cc4')}line([[CX-112,TOP-18],[CX-20,TOP-18]],4,'#fff')}
+  const S=()=>G(()=>santa(t,p),x-B*sin(rot),y+B*cos(rot),rot,.85),inside=t>35.82;
+  if(inside&&t<36.5){c.save();c.beginPath();c.rect(-300,-900,2600,900+TOP);c.rect(CX-105,TOP,210,400);c.clip();S();c.restore()}
+  chimney(CX,RY+10,230,210+(t>36.4&&t<BM?Math.abs(sin(t*30))*6:t>BM&&t<BM+.7?sin(t*60)*9*(BM+.7-t):0),{snow:t<28});house(-500,RY,3000,'#d9a5b5',14,t);goldIce(t,60,1180,RY+204,()=>.75,1);
+  if(t>28){rr(CX-134,TOP-24,268,15,7,'#c9f1ff',5,'#5f9cc4');for(let i=0;i<7;i++){const X=CX-118+i*39,L=16+rnd(i+5)*24;poly([[X-8,TOP-10],[X+8,TOP-10],[X,TOP-10+L]],'#c9f1ff',4,'#5f9cc4')}line([[CX-112,TOP-18],[CX-20,TOP-18]],4,'#fff')}
   ash(t,BM+.02,CX,TOP+10,{h:620,wind:-60});if(t>BM&&t<BM+2)debris(t,BM+.02,CX,TOP-20,10,['#5b3a34','#3a3038','#b5533c'],{v:240,s:.8,dry:1});
   if(!inside)S();
-  debris(t,31.35,CX,TOP-30,12,['#fff','#dfe4ff'],{v:300});puff(t,29.3,1150,RY-6,'#fff',1.15);debris(t,29.31,1150,RY-10,10,['#fff','#7b3550','#dfe4ff'],{v:260,s:.7,dry:1});
-  if(t>29.3&&t<30)stars(t,1000,RY-150);snow(t,100,2);
+  puff(t,28,CX-40,TOP-24,'#fff',.8);snow(t,100,2);
   boom(t,BM,'BOUM !',1000,430,1.25,'#ff8a3c');0}
 
 // ---------- salon
@@ -203,7 +204,7 @@ function s8(T){const t=T,u=T-100,RY=470,EY=RY+204,X=560;
   boom(t,105.35,'CRRRIC !',1080,900,.95,'#c9f7ff',.8,'#2a62d8');hicFx(t,400,150)}
 
 // à l'intérieur du conduit : les briques défilent, il tombe, yeux et bouche grands ouverts
-function s9(t){const u=t-110,L=430,R=W-430,sc=1.95;
+function s9(t){const u=t-110,L=430,R=W-430,D=1.825,dp=clamp(u/D),sc=1.95+.4*dp;
   c.fillStyle=lg(0,0,0,H,'#4a3350','#120a1c');c.fillRect(-60,-60,W+120,H+120);
   const wallB=(x0,x1,v,cols,h)=>{const o=(u*v)%(h*2);for(let k=-2;k<H/h+4;k++){const y=k*h-o,odd=((k%2)+2)%2;for(let x=x0-(odd?75:0);x<x1;x+=150){const a=Math.max(x,x0),b=Math.min(x+142,x1);if(b-a>6)rr(a,y,b-a,h-8,7,cols[Math.floor(rnd(((k+Math.floor(u*v/(h*2))*2)%40+40)*3+Math.floor(x/75))*3)],4)}}};
   alpha(.55,()=>wallB(L,R,1900,['#3d2636','#46293a','#35202f'],78));                                                    // fond du conduit
@@ -211,11 +212,11 @@ function s9(t){const u=t-110,L=430,R=W-430,sc=1.95;
   for(const[a,b]of[[-60,L],[R,W+60]]){c.fillStyle='#5b2a22';c.fillRect(a,-60,b-a,H+120);wallB(a,b,3000,['#c8644a','#a84a35','#b5533c'],104)}
   for(const[x,d]of[[L,1],[R,-1]]){const g=c.createLinearGradient(x,0,x+d*150,0);g.addColorStop(0,'rgba(10,4,20,.75)');g.addColorStop(1,'rgba(10,4,20,0)');c.fillStyle=g;c.fillRect(Math.min(x,x+d*150),-60,150,H+120);line([[x,-60],[x,H+60]],12,O)}
   for(let i=0;i<16;i++){const x=L+40+rnd(i+3)*(R-L-80),y=H+200-((u*3600+rnd(i+20)*1700)%1700);line([[x,y],[x,y+150+rnd(i)*170]],5+rnd(i+7)*5,'rgba(255,255,255,.3)')}
-  const x=W/2+sin(u*9)*70,y=kf(u,[[0,430],[.22,985],[.8,965],[1.25,1500,'i']]),a=t*30;
-  G(()=>santa(t,{eye:'wide',big:1.12+.06*sin(t*60),mouth:1.05+.1*sin(t*41),lean:sin(u*9+1)*.07,swing:.3*sin(t*24),lh:[-128+sin(a)*26,-318+cos(a)*22],rh:[128+cos(a)*26,-318+sin(a)*22],lf:[-46+sin(t*26)*34,-8+cos(t*26)*16],rf:[50-sin(t*26)*34,-8-cos(t*26)*16]}),x,y,sin(u*9+.6)*.13,sc);
+  const x=W/2+sin(u*7.5)*78,y=kf(u,[[0,430],[.24,985],[1.55,1030],[2.05,1700,'i']]),a=t*30;
+  G(()=>santa(t,{eye:'wide',big:1.12+.06*sin(t*60),mouth:1.05+.1*sin(t*41),lean:sin(u*7.5+1)*.07,head:.12*sin(u*11),swing:.3*sin(t*24),lh:[-128+sin(a)*26,-318+cos(a)*22],rh:[128+cos(a)*26,-318+sin(a)*22],lf:[-46+sin(t*26)*34,-8+cos(t*26)*16],rf:[50-sin(t*26)*34,-8-cos(t*26)*16]}),x,y,sin(u*7.5+.6)*.16,sc);
   for(let i=0;i<9;i++){const q=(u*2.6+i/9)%1,sd=i%2?1:-1;el((sd<0?L+50:R-50)-sd*rnd(i)*110,H-q*(H+200),10+rnd(i+4)*20,undefined,'rgba(70,58,80,.75)',0)}
   // pénombre : seule une lueur de lune, venue d'en haut, accroche son visage
-  c.fillStyle='rgba(14,10,44,.42)';c.fillRect(-60,-60,W+120,H+120);
+  c.fillStyle=`rgba(14,10,44,${.34+.14*dp})`;c.fillRect(-60,-60,W+120,H+120);
   const g=c.createRadialGradient(x,y-560,150,x,y-480,900);g.addColorStop(0,'rgba(8,4,26,0)');g.addColorStop(.45,'rgba(8,4,26,.5)');g.addColorStop(1,'rgba(8,4,26,.88)');c.fillStyle=g;c.fillRect(-60,-60,W+120,H+120);
   c.save();c.globalCompositeOperation='screen';c.fillStyle=rg(x,y-620,20,430,'rgba(110,135,215,.34)','rgba(110,135,215,0)');c.fillRect(L,-60,R-L,H+120);c.restore()}
 
