@@ -20,7 +20,9 @@ const alpha=(a,f)=>{c.save();c.globalAlpha*=clamp(a);f();c.restore()};
 // ---------- voix / hoquets
 let ENV={},TL={};
 const V=id=>(TL.voices.find(v=>v[0]==id)||[0,1e9])[1];
-const mouth=(t,...ids)=>{let m=0;for(const i of ids){const e=ENV[i],k=Math.floor((t-V(i))*30);if(k>=0&&k<e.length)m=Math.max(m,e[k])}return m};
+const mouth=t=>{let m=0;for(const[i,a]of TL.voices){const e=ENV[i],k=Math.floor((t-a)*30);if(k>=0&&k<e.length)m=Math.max(m,e[k])}return m};
+// colonne de cendres : bouffée qui monte, s'élargit et se dissipe
+function ash(t,t0,x,y,o={}){const d=t-t0;if(d<0)return;const n=o.n||46;for(let i=0;i<n;i++){const b=rnd(i+3)*(o.len||.7),q=(d-b)/(o.life||2.1);if(q<=0||q>=1)continue;const s=(rnd(i+40)*2-1),r=(26+q*95*(.6+rnd(i+9)))*(o.s||1),X=x+s*(o.w||60)*(.4+q*3)+sin(d*2.2+i)*22*q+q*q*(o.wind||70),Y=y-(1-Math.pow(1-q,2.2))*(o.h||470)*(.45+rnd(i+20)*.75),a=(1-q)*(o.a||.8),g=i%3;el(X,Y,r,undefined,`rgba(${[74,96,120][g]},${[68,88,112][g]},${[80,102,126][g]},${a})`,0);el(X-r*.25,Y-r*.3,r*.55,undefined,`rgba(200,195,208,${a*.22})`,0)}}
 const hicT=n=>TL.sfx.filter(s=>s[0]==n).map(s=>s[1]);
 const hicJ=(t,n='hic')=>{let j=0;for(const h of hicT(n)){const d=t-h;if(d>0&&d<.45)j=Math.max(j,sin(d/.45*PI)*(1-d/.45*.4))}return j};
 
@@ -81,7 +83,7 @@ function house(x,y,w,wall,seed,t){const h=700;c.fillStyle=wall;c.strokeStyle=O;c
   P(()=>{c.moveTo(x+70,y+22);c.quadraticCurveTo(x+66,y-26,x+110,y-18);c.lineTo(x+w-110,y-18);c.quadraticCurveTo(x+w-66,y-26,x+w-70,y+22);const n=Math.floor(w/80);for(let i=n;i>=0;i--){const X=x+70+(w-140)*i/n;c.quadraticCurveTo(X+30,y+46+rnd(seed+i)*26,X,y+24)}},lg(0,y-20,0,y+50,'#ffffff','#ffffff','#c9d6f2'));
   const cl=['#ff5a5a','#ffd23c','#4fd1ff','#8dff7a'];for(let i=0;i<w/50;i++)el(x+i*50,y+204+Math.abs(sin(i*.8))*12,8,undefined,cl[(i+Math.floor(t*3))%4],4)}
 function debris(t,t0,x,y,n,col,o={}){const d=t-t0;if(d<0||d>2.6)return;for(let i=0;i<n;i++){const vx=(rnd(i+t0)*2-1+(o.dir||0))*(o.v||520),vy=-(400+rnd(i*3+t0)*700),X=x+vx*d,Y=y+vy*d+900*d*d;G(()=>rr(-17,-10,34,20,3,Array.isArray(col)?col[i%col.length]:col,5),X,Y,d*(rnd(i)*16-8),o.s||1)}
-  if(d<.9)puff(t,t0,x,y,'#fff')}
+  if(d<.9&&!o.dry)puff(t,t0,x,y,'#fff')}
 function puff(t,t0,x,y,col='#fff',s=1){const d=t-t0;if(d<0||d>.9)return;alpha(1,()=>{for(let i=0;i<11;i++){const a=i/11*TAU+rnd(i),r=(60+rnd(i+4)*170)*s*seg(d,0,.7,'o');el(x+cos(a)*r,y+sin(a)*r*.6,(34+rnd(i)*36)*s*(1-Math.pow(d/.9,2)),undefined,col,0)}})}
 function stars(t,x,y,n=5){for(let i=0;i<n;i++){const a=t*4+i/n*TAU;G(()=>star(0,0,15,'#ffd23c'),x+cos(a)*82,y+sin(a)*22,t*3)}}
 function star(x,y,r,col,n=5,q=.45,lw=4){P(()=>{for(let i=0;i<n*2;i++){const a=i*PI/n-PI/2,R=i%2?r*q:r;c.lineTo(x+cos(a)*R,y+sin(a)*R)}c.closePath()},col,lw)}
