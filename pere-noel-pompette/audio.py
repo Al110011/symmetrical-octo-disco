@@ -55,6 +55,7 @@ def steps():
 def zip_(): t=T(.28); return filt(noise(.28),[1500,7000],"band")*(.4+.6*np.sign(np.sin(2*np.pi*(60*t+160*t*t))))*np.minimum(t/.02,1)
 def pee():
     d=3.05; t=T(d); x=filt(noise(d),[1500,6500],"band")*(.5+.2*np.sin(2*np.pi*1.3*t)+.15*np.sin(2*np.pi*13*t))+grains(d,260,1500,5000,.012,.5)*.6; return x*np.minimum(t/.25,1)
+def jet(): x=pee()[:int(1.6*SR)]; return x*np.clip((1.6-T(1.6)[:len(x)])/.3,0,1)
 def freeze(): x=grains(1.,240,2500,9000,.008,1.4)*1.3; put(x,grains(.5,60,800,3000,.02,1.),.3,.7); return x
 def needles():                                # toutes les épines d'un bloc : souffle sourd, puis petit tas sec
     t=T(1.1); y=filt(noise(1.1),[180,2200],'band')*np.minimum(t/.12,1)*np.exp(-np.maximum(t-.35,0)*7)*1.6; put(y,grains(.7,420,1800,5200,.012,2.),.32,.8); return y
@@ -62,7 +63,7 @@ def purr(): t=T(2.); return filt(noise(2.),[60,420],"band")*np.maximum(0,np.sin(
 def rocket(): return layer(1.4,(rec("catapult_die1.wav",0,1.,.9),0,.8),(whoosh(1.1,150,3500),0,.8),(rec("falling_rocks.ogg",1.8,2.6),.1,.3))
 def hic2():                                   # hoquet de renne : la voix du hoquet, montée d'une quinte
     y=sf.read("build/v/x_hic.wav")[0]; return np.interp(np.arange(0,len(y),1.45),np.arange(len(y)),y)*1.4
-FX=dict(hic=None,hic2=(hic2,.6),whoosh=(whoosh,.42),crash1=(crash1,.62),crash2=(crash2,.66),crash3=(crash3,.72),bite=(bite,.62),skid=(lambda:np.pad(scrape(),(0,0))+grains(.7,70,1200,4500)*.7,.5),brick=(brick,.42),zip=(zip_,.3),pee=(pee,.26),freeze=(freeze,.5),scrape=(scrape,.4),
+FX=dict(hic=None,hic2=(hic2,.6),whoosh=(whoosh,.42),crash1=(crash1,.62),crash2=(crash2,.66),crash3=(crash3,.72),bite=(bite,.62),skid=(lambda:np.pad(scrape(),(0,0))+grains(.7,70,1200,4500)*.7,.5),brick=(brick,.42),zip=(zip_,.3),jet=(jet,.3),freeze=(freeze,.5),scrape=(scrape,.4),
   bodyfall=(bodyfall,.62),steps=(steps,.55),thud=(thud,.5),rumble=(rumble,.5),ashfall=(ashfall,.72),purr=(purr,.4),needles=(needles,.55),hiss=(hiss,.30),rocket=(rocket,.5))
 fx,vo=np.zeros(N),np.zeros(N)
 for k,t in TL["sfx"]:
