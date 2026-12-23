@@ -66,9 +66,7 @@ def danger(F):
     n("glock",F(126.63),1.2,96,92)                                                                          # l'étoile : ting
     for k in range(8): n("timp",F(126.85)+k*Q/4,.12,43,48+k*4)
     roll("harp",at(46)+Q*1.5,(50,54,57,60,62,66,69,72,74),Q/6,44,1.2)                                       # la dominante nous ramène en majeur
-    for b,m in((42,62),(43,63)):                                           # dos à la cheminée : un cœur qui bat, une corde qui tremble
-        for k in(0,1): n("timp",at(b)+k*Q*1.5,.3,38,50+(b-42)*12); n("timp",at(b)+k*Q*1.5+.16,.3,38,38+(b-42)*12)
-        [n("trem",at(b),BAR+.05,x,34+(b-42)*14) for x in(m,m+6)]
+    [n("trem",at(b),BAR+.05,x,v) for b,m,v in((42,62,20),(43,63,26)) for x in(m,m+6)]   # dos à la cheminée : presque rien, on doit entendre son coeur
 def score(F,D):
     box,cel=lambda v:("box",1,v),lambda v:("celesta",0,v)
     VOL=((box(84),cel(78),("glock",0,50)),42,48,0,.5,.98)          # chant, harpe, cordes, pizzicati, grelots, legato
@@ -92,11 +90,13 @@ def score(F,D):
     roll("celesta",F(62.75),[74,79,83,86,91,95],.05,64); n("bells",at(48),2.5,67,62)
     play(WISH,48,0,8,ALL)                                           # il est dans son traîneau, l'arc s'allume : Noël repart, orchestre entier
     for b in range(1,8): [n("choir",at(48+b),BAR,m,46) for m in voicing(WISH[1][b].split(":")[0],60)]
-    for q in(62,66,69,72): n("strings",at(56),2.1*BAR,q,32)         # tout se tait : le renne sobre va parler
+    for q in(62,66,69,72): n("strings",at(56),1.5*BAR,q,32)         # tout se tait : le renne sobre va parler
     [n(i,F(73.6)+k*.09,1.2,m,v) for i,v in(("celesta",74),("glock",50)) for k,m in enumerate((79,83,86))]
-    roll("harp",F(74.1),range(91,50,-3),.05,64,.9)
+    for k in range(12): n("strings",F(140.1)+k*.1,.12,62+k,34+k*3.4); n("trem",F(140.1)+k*.1,.12,50+k,30+k*3)   # la catastrophe approche
+    [n("trem",F(141.4),.75,x,44) for x in(74,80)]                   # l'élastique se tend
+    roll("harp",F(142.25),range(91,50,-3),.05,66,.9)
     # accord final, en ralentissant
-    t=at(59)
+    t=at(61)
     for m,l,c in((D5,.5,"G"),(D5,.5,None),(E5,1,"Am"),(A5,1.1,None),(Fs5,1.3,"D7")):
         for i,v in(("celesta",88),("glock",54),("strings",58)): n(i,t,l*.42+.3,m,v)
         if c: [n("strings",t,1.2,x,54) for x in voicing(c,55)]; n("cello",t,1.2,bass(c),60); roll("harp",t,voicing(c,55),.05,56)
